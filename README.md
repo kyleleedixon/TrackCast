@@ -29,12 +29,49 @@ npm run typecheck
 ## Backend setup (one time)
 
 1. Create a Supabase project at supabase.com and note its **project ref**.
-2. Log in and link: `npx supabase login`, then `npx supabase link --project-ref <ref>`.
-3. Apply the schema and seed:
-   `npx supabase db push`, then run `supabase/seed.sql` in the dashboard's SQL editor.
-4. Deploy the function: `npx supabase functions deploy forecast --no-verify-jwt`.
-5. Check it:
-   `curl "https://<ref>.supabase.co/functions/v1/forecast?track_id=00000000-0000-0000-0000-000000000001" -H "apikey: <publishable key>"`.
+2. Log in and link:
+   `npx supabase login`, then `npx supabase link --project-ref <ref>`.
+3. Apply the schema: `npx supabase db push`.
+4. Load tracks: in the dashboard's SQL editor, run `supabase/seed.sql`
+   (Eldora), then `supabase/seed/osm_tracks.sql` (the OpenStreetMap import).
+5. Deploy the functions:
+   `npx supabase functions deploy forecast refresh-forecasts --no-verify-jwt`.
+6. Turn on the scheduler. In the SQL editor, run this with your values, which
+   stay in Supabase's encrypted vault:
+   ```sql
+   select vault.create_secret('https://<ref>.supabase.co', 'project_url');
+   select vault.create_secret('<service-role or secret key>', 'service_role_key');
+   ```
+   The `refresh-forecasts` job then runs every 15 minutes. It fills every
+   track's forecast within a few hours and looks up soil as it goes.
+7. Create your admin login: Authentication → Users → **Add user** (email and
+   password), copy the user's ID, then run
+   `insert into admins (user_id) values ('<user id>');`.
+8. Open `admin/index.html` in a browser. Enter the project URL, the
+   publishable key and your login.
+
+Check the forecast endpoint:
+`curl "https://<ref>.supabase.co/functions/v1/forecast?track_id=00000000-0000-0000-0000-000000000001" -H "apikey: <publishable key>"`
+
+### Refresh settings (Edge Function secrets)
+
+| Name | Default | With a paid Open-Meteo plan |
+|---|---|---|
+| `REFRESH_BASE_HOURS` | 6 | 3 |
+| `REFRESH_HOT_HOURS` | 1 | 1 |
+| `HOT_TRACK_CAP` | 100 | 300 |
+| `OPEN_METEO_DAILY_BUDGET` | 9000 | 30000 |
+| `OPEN_METEO_API_KEY` | — | your key |
+
+Set them with `npx supabase secrets set NAME=value`.
+
+## Track list sources
+
+- `node scripts/osm/import.ts` regenerates `supabase/seed/osm_tracks.sql` from
+  OpenStreetMap. Rows are marked unverified, and unnamed ovals go to
+  `data/osm/unnamed.csv` for review.
+- `docs/SANCTIONING_CHECKLIST.md` lists the sanctioning-body track lists to
+  check by hand. Add tracks with the admin page's CSV import.
 
 ## iOS builds (GitHub Actions)
 
