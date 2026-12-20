@@ -125,10 +125,11 @@ jobs:
           printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey.p8"
           chmod 600 "$RUNNER_TEMP/asc/AuthKey.p8"
 
-      - name: Archive (cloud-managed signing)
+      - name: Archive
         run: |
           # Repository variables override ios/Config/App.xcconfig only when set.
-          # Signs for distribution directly: a development profile would need a registered iPhone.
+          # Archives unsigned; the export step signs it for the App Store. (Signing here would
+          # ask for a development profile, which needs a registered iPhone.)
           EXTRA=(TC_BUNDLE_ID="$TC_BUNDLE_ID")
           [ -n "$TC_SUPABASE_PROJECT_REF" ] && EXTRA+=(TC_SUPABASE_PROJECT_REF="$TC_SUPABASE_PROJECT_REF")
           [ -n "$TC_SUPABASE_KEY" ] && EXTRA+=(TC_SUPABASE_KEY="$TC_SUPABASE_KEY")
@@ -144,7 +145,7 @@ jobs:
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
-            CODE_SIGN_IDENTITY="Apple Distribution" \
+            CODE_SIGNING_ALLOWED=NO \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             "${EXTRA[@]}" \
             2>&1 | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|\*\* ARCHIVE" || true
@@ -154,7 +155,7 @@ jobs:
             exit 1
           fi
 
-      - name: Export and upload to App Store Connect
+      - name: Sign, export and upload to App Store Connect (cloud-managed signing)
         run: |
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
