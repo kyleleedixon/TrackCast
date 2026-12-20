@@ -1,0 +1,16 @@
+// TrackCast build settings. These values are safe to commit:
+// the Supabase publishable (anon) key is public by design, and row-level
+// security protects the data. Never put the service-role key here.
+//
+// Only the project ref goes here, not the full URL, because "//" starts a
+// comment in xcconfig files. The app builds https://<ref>.supabase.co.
+
+TC_BUNDLE_ID = com.kyledixon.trackcast
+
+// Fill these in after creating the Supabase project (Dashboard → Project Settings → API).
+// Left empty, the app shows bundled sample data with a clear "Sample data" banner.
+TC_SUPABASE_PROJECT_REF =
+TC_SUPABASE_KEY =
+
+// Slice 1: the one hard-coded track (Eldora Speedway, see supabase/seed.sql).
+TC_SEED_TRACK_ID = 00000000-0000-0000-0000-000000000001

@@ -1,0 +1,76 @@
+# XcodeGen spec. CI runs `xcodegen generate` to make TrackCast.xcodeproj,
+# so the project file is never hand-edited or committed.
+name: TrackCast
+options:
+  bundleIdPrefix: com.kyledixon
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+
+configFiles:
+  Debug: Config/App.xcconfig
+  Release: Config/App.xcconfig
+
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+targets:
+  TrackCast:
+    type: application
+    platform: iOS
+    sources:
+      - path: TrackCast
+    info:
+      path: TrackCast/Info.plist
+      properties:
+        CFBundleDisplayName: TrackCast
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        NSLocationWhenInUseUsageDescription: >-
+          TrackCast uses your location to sort tracks by distance and, if you send a
+          track report from the pits, to mark it as an on-site report. Your location
+          is never shown to other users.
+        TCSupabaseProjectRef: $(TC_SUPABASE_PROJECT_REF)
+        TCSupabaseKey: $(TC_SUPABASE_KEY)
+        TCSeedTrackID: $(TC_SEED_TRACK_ID)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(TC_BUNDLE_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: NO
+
+  TrackCastTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: TrackCastTests
+    dependencies:
+      - target: TrackCast
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(TC_BUNDLE_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  TrackCast:
+    build:
+      targets:
+        TrackCast: all
+        TrackCastTests: [test]
+    test:
+      targets: [TrackCastTests]
+    archive:
+      config: Release

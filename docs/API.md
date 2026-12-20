@@ -1,0 +1,71 @@
+# TrackCast API (slice 1)
+
+The app talks only to Supabase. Every request sends the publishable key in an
+`apikey` header.
+
+## `GET /functions/v1/forecast?track_id=<uuid>`
+
+Returns the track's 7-evening forecast. It's served from `forecast_cache` when
+the cache is fresh: less than 3 hours old (`FORECAST_STALE_MINUTES`) and with
+the same local "tonight". Otherwise the function recomputes on demand. If the
+weather API fails and an older cache exists, it returns that cache with
+`"stale": true`.
+
+| Status | Meaning |
+|---|---|
+| 200 | Payload below |
+| 400 | `track_id` isn't a UUID |
+| 404 | Track unknown, pending, closed or merged |
+| 503 | No cache and the weather API is down |
+
+### Payload (`payloadVersion: 1`)
+
+Built by `supabase/functions/_shared/forecast/buildForecast.ts` and decoded by
+`ios/TrackCast/Models/Forecast.swift`. Units are metric (°C, m/s, mm). Times
+are track-local wall-clock strings.
+
+```jsonc
+{
+  "payloadVersion": 1,
+  "modelVersion": "rules-1.0.0",
+  "computedAt": "2026-12-19T20:05:11.123Z",
+  "stale": false,
+  "track": { "id": "…", "name": "Eldora Speedway", "city": "New Weston", "state": "OH",
+             "lat": 40.3186573, "lon": -84.6338539, "status": "unverified",
+             "clayPct": null, "timezone": "America/New_York" },
+  "sources": { "forecast": "open_meteo", "rain": "open_meteo", "soil": null },
+  "evenings": [                       // 7 entries: tonight first, in date order
+    {
+      "date": "2026-12-19", "weekday": "Sat", "leadDays": 0, "isTonight": true,
+      "sunset": "17:14",
+      "predictionId": 123,             // the stored prediction (for reports later)
+      "rainRisk": false,
+      "rainRiskDetail": null,          // { maxProbPct, totalMm, peakTime "HH:MM" } when rainRisk
+      "periods": [                     // label is null when rainRisk
+        { "key": "early",  "label": "tacky", "moisture": 0.64 },
+        { "key": "middle", "label": "tacky", "moisture": 0.56 },
+        { "key": "late",   "label": "slick", "moisture": 0.46 }
+      ],
+      "comeback": false,
+      "confidence": "medium",          // low | medium | high
+      "confidenceReasons": ["Tonight's forecast", "Near-freezing temperatures"],
+      "summary": "Tacky early and through the middle, slick late.",
+      "notes": ["Track crews water and work the surface, …"],
+      "rain72h": {
+        "totalMm": 0,
+        "hourly": [ { "time": "2026-12-16T18:00", "mm": 0 } /* × 72, oldest first */ ],
+        "days":   [ { "date": "2026-12-16", "weekday": "Wed", "mm": 0, "partial": true, "sameDay": false } ]
+      },
+      "hourly": [                      // 6 PM … 11 PM
+        { "time": "2026-12-19T18:00", "tempC": 1.4, "rhPct": 67, "dewPointC": -4.1,
+          "windMs": 4.8, "cloudPct": 75, "precipMm": 0, "precipProbPct": 1 }
+      ]
+    }
+  ]
+}
+```
+
+Labels: `heavy`, `tacky`, `slick`, `dry_slick`.
+
+Adding fields is safe, because the app ignores unknown keys. Renaming or removing
+a field needs a `payloadVersion` bump and an app update.

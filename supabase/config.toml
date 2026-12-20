@@ -1,0 +1,28 @@
+# Supabase CLI config. `project_id` is only a local name; link the hosted
+# project with `npx supabase link --project-ref <ref>`.
+project_id = "trackcast"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:3000"
+# Anonymous sign-ins give each device an ID for rate limits (used from slice 3).
+enable_anonymous_sign_ins = true
+
+# The forecast is public, read-only data. The app calls it with the
+# publishable key, which isn't a user JWT, so JWT verification is off here.
+[functions.forecast]
+verify_jwt = false

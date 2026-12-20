@@ -1,0 +1,82 @@
+import XCTest
+@testable import TrackCast
+
+final class ForecastDecodingTests: XCTestCase {
+    func testBundledSampleDecodes() throws {
+        let payload = try APIClient.loadSample()
+        XCTAssertEqual(payload.evenings.count, 7)
+        XCTAssertEqual(payload.track.name, "Eldora Speedway")
+        XCTAssertTrue(payload.evenings[0].isTonight)
+        for evening in payload.evenings {
+            XCTAssertEqual(evening.periods.map(\.key), ["early", "middle", "late"])
+            XCTAssertEqual(evening.rain72h.hourly.count, 72)
+            XCTAssertEqual(evening.hourly.count, 6, "6 PM through 11 PM")
+            if evening.rainRisk {
+                XCTAssertTrue(evening.periods.allSatisfy { $0.label == nil })
+            } else {
+                XCTAssertTrue(evening.periods.allSatisfy { $0.label != nil })
+            }
+        }
+    }
+
+    func testUnknownFieldsAreIgnoredAndNullsDecode() throws {
+        let json = """
+        {"payloadVersion":1,"modelVersion":"rules-1.0.0","computedAt":"2026-12-19T20:05:00.000Z",
+         "track":{"id":"x","name":"T","city":null,"state":null,"lat":1,"lon":2,"status":"verified","clayPct":null,"timezone":"America/Chicago"},
+         "sources":{"forecast":"open_meteo","rain":"open_meteo","soil":null},
+         "evenings":[],"stale":true,"somethingNew":42}
+        """
+        let payload = try APIClient.decode(Data(json.utf8))
+        XCTAssertEqual(payload.stale, true)
+        XCTAssertEqual(payload.track.place, "")
+    }
+}
+
+final class DayOrderTests: XCTestCase {
+    private func evening(_ date: String, _ weekday: String, tonight: Bool = false) -> Evening {
+        let json = """
+        {"date":"\(date)","weekday":"\(weekday)","leadDays":0,"isTonight":\(tonight),"sunset":"20:45",
+         "predictionId":null,"rainRisk":false,"rainRiskDetail":null,
+         "periods":[{"key":"early","label":"tacky","moisture":0.6}],
+         "comeback":false,"confidence":"high","confidenceReasons":[],"summary":"","notes":[],
+         "rain72h":{"totalMm":0,"hourly":[],"days":[]},"hourly":[]}
+        """
+        return try! JSONDecoder().decode(Evening.self, from: Data(json.utf8))
+    }
+
+    func testWeekendFirstThenRestInDateOrder_startingTuesday() {
+        let week = [
+            evening("2026-07-14", "Tue", tonight: true), evening("2026-07-15", "Wed"), evening("2026-07-16", "Thu"),
+            evening("2026-07-17", "Fri"), evening("2026-07-18", "Sat"), evening("2026-07-19", "Sun"),
+            evening("2026-07-20", "Mon"),
+        ]
+        let ordered = DayOrder.ordered(week.shuffled()).map(\.weekday)
+        XCTAssertEqual(ordered, ["Fri", "Sat", "Sun", "Tue", "Wed", "Thu", "Mon"])
+        XCTAssertEqual(DayOrder.weekendCount(week), 3)
+    }
+
+    func testStartingSaturday() {
+        let week = [
+            evening("2026-07-18", "Sat", tonight: true), evening("2026-07-19", "Sun"), evening("2026-07-20", "Mon"),
+            evening("2026-07-21", "Tue"), evening("2026-07-22", "Wed"), evening("2026-07-23", "Thu"),
+            evening("2026-07-24", "Fri"),
+        ]
+        XCTAssertEqual(DayOrder.ordered(week).map(\.weekday), ["Sat", "Sun", "Fri", "Mon", "Tue", "Wed", "Thu"])
+    }
+}
+
+final class FormatterTests: XCTestCase {
+    func testClock() {
+        XCTAssertEqual(Fmt.clock("2026-12-19T18:00"), "6 PM")
+        XCTAssertEqual(Fmt.clock("17:14"), "5:14 PM")
+        XCTAssertEqual(Fmt.clock("00:00"), "12 AM")
+    }
+
+    func testUnits() {
+        XCTAssertEqual(Fmt.tempF(0), "32°")
+        XCTAssertEqual(Fmt.inches(25.4), "1.00\"")
+        XCTAssertEqual(Fmt.inches(0), "0\"")
+        XCTAssertEqual(Fmt.mph(10), "22")
+        XCTAssertEqual(Fmt.shortDate("2026-12-19"), "Dec 19")
+    }
+}
