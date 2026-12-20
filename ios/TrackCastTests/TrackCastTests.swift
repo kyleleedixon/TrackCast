@@ -101,3 +101,19 @@ final class ConditionLabelTests: XCTestCase {
         }
     }
 }
+
+final class LiveSummaryTests: XCTestCase {
+    private func summary(_ h: Int, _ t: Int, _ s: Int, _ b: Int, lastHour: Int? = nil) -> LiveSummary {
+        let total = h + t + s + b
+        return LiveSummary(total2h: total, total1h: lastHour ?? total, onSite2h: 0,
+                           heavy: h, tacky: t, slick: s, black: b, latestAt: nil)
+    }
+
+    func testHeadlines() {
+        XCTAssertEqual(LiveSummary.empty.headline, "No reports in the last 2 hours.")
+        XCTAssertEqual(summary(0, 1, 0, 0).headline, "1 report in the last hour: Tacky")
+        XCTAssertEqual(summary(0, 4, 2, 0).headline, "6 reports in the last hour: mostly Tacky")
+        XCTAssertEqual(summary(0, 0, 3, 0, lastHour: 1).headline, "3 reports in the last 2 hours: all Slick")
+        XCTAssertEqual(summary(1, 2, 2, 0).headline, "5 reports in the last hour: mixed, Tacky and Slick")
+    }
+}

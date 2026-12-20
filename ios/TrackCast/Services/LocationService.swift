@@ -1,8 +1,9 @@
 import CoreLocation
 import Foundation
 
-/// One-shot "where am I" for the Nearby sort. Asks permission only when the
-/// user taps Nearby. Coordinates are rounded to about 1 km before leaving the phone.
+/// One-shot "where am I". For the Nearby sort, coordinates are rounded to about
+/// 1 km before leaving the phone. For an on-site report (`precise`), the exact
+/// point goes to the server once, which keeps only the distance to the track.
 @MainActor
 final class LocationService: NSObject, CLLocationManagerDelegate {
     enum LocationError: LocalizedError {
@@ -18,12 +19,14 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
     }
 
     private let manager = CLLocationManager()
+    private let precise: Bool
     private var continuation: CheckedContinuation<CLLocationCoordinate2D, Error>?
 
-    override init() {
+    init(precise: Bool = false) {
+        self.precise = precise
         super.init()
         manager.delegate = self
-        manager.desiredAccuracy = kCLLocationAccuracyKilometer
+        manager.desiredAccuracy = precise ? kCLLocationAccuracyHundredMeters : kCLLocationAccuracyKilometer
     }
 
     func currentLocation() async throws -> CLLocationCoordinate2D {
@@ -64,11 +67,14 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
 
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let last = locations.last else { return }
-        let rounded = CLLocationCoordinate2D(
-            latitude: (last.coordinate.latitude * 100).rounded() / 100,
-            longitude: (last.coordinate.longitude * 100).rounded() / 100
-        )
-        Task { @MainActor in self.finish(.success(rounded)) }
+        let exact = last.coordinate
+        Task { @MainActor in
+            let point = self.precise ? exact : CLLocationCoordinate2D(
+                latitude: (exact.latitude * 100).rounded() / 100,
+                longitude: (exact.longitude * 100).rounded() / 100
+            )
+            self.finish(.success(point))
+        }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {

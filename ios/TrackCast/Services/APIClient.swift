@@ -81,6 +81,64 @@ struct APIClient {
         }
     }
 
+    // MARK: Live reports
+
+    /// Anyone can read the 2-hour summary; it holds counts only.
+    func fetchLiveSummary(trackID: String) async throws -> LiveSummary {
+        guard let base = AppConfig.supabaseURL, let key = AppConfig.supabaseKey else { throw APIError.notConfigured }
+        var request = URLRequest(url: base.appendingPathComponent("rest/v1/rpc/live_summary"))
+        request.httpMethod = "POST"
+        request.timeoutInterval = 15
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(key, forHTTPHeaderField: "apikey")
+        if key.hasPrefix("eyJ") { request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization") }
+        request.httpBody = try JSONSerialization.data(withJSONObject: ["p_track_id": trackID])
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { throw APIError.badResponse }
+        return (try? JSONDecoder().decode([LiveSummary].self, from: data))?.first ?? .empty
+    }
+
+    /// Sends "How's the track right now?" as this phone's anonymous user.
+    /// `location` is used once by the server to work out on-site; it isn't stored.
+    func sendLiveReport(trackID: String, label: ConditionLabel, location: (lat: Double, lon: Double)?) async throws -> LiveReportResult {
+        guard let base = AppConfig.supabaseURL, let key = AppConfig.supabaseKey else { throw APIError.notConfigured }
+        var body: [String: Any] = ["track_id": trackID, "label": label.rawValue]
+        if let location {
+            body["lat"] = location.lat
+            body["lon"] = location.lon
+        }
+        for attempt in 0..<2 {
+            let token = try await AnonymousAuth.shared.accessToken(forceRefresh: attempt > 0)
+            var request = URLRequest(url: base.appendingPathComponent("functions/v1/live-report"))
+            request.httpMethod = "POST"
+            request.timeoutInterval = 20
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.setValue(key, forHTTPHeaderField: "apikey")
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+            let (data, response) = try await session.data(for: request)
+            guard let http = response as? HTTPURLResponse else { throw APIError.badResponse }
+            let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
+            switch http.statusCode {
+            case 200..<300:
+                var summary: LiveSummary?
+                if let raw = object["summary"], !(raw is NSNull),
+                   let json = try? JSONSerialization.data(withJSONObject: raw) {
+                    summary = try? JSONDecoder().decode(LiveSummary.self, from: json)
+                }
+                return .sent(onSite: (object["on_site"] as? Bool) ?? false, summary: summary)
+            case 401 where attempt == 0:
+                continue
+            case 429:
+                let seconds = (object["retry_after_seconds"] as? Int) ?? 900
+                return .tooSoon(minutes: max(1, Int((Double(seconds) / 60).rounded(.up))))
+            default:
+                throw APIError.http(http.statusCode, (object["error"] as? String) ?? "")
+            }
+        }
+        throw APIError.badResponse
+    }
+
     static func decode(_ data: Data) throws -> ForecastPayload {
         do {
             return try JSONDecoder().decode(ForecastPayload.self, from: data)

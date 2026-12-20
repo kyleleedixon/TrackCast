@@ -30,3 +30,6 @@ verify_jwt = false
 # Called by pg_cron with the service-role key; the function checks the key itself.
 [functions.refresh-forecasts]
 verify_jwt = false
+
+[functions.live-report]
+verify_jwt = false

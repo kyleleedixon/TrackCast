@@ -3,9 +3,11 @@ import SwiftUI
 struct TrackDetailView: View {
     @Environment(FavoritesStore.self) private var favorites
     @State private var model: TrackDetailModel
+    @State private var live: LiveReportsModel
 
     init(trackID: String) {
         _model = State(initialValue: TrackDetailModel(trackID: trackID))
+        _live = State(initialValue: LiveReportsModel(trackID: trackID))
     }
 
     var body: some View {
@@ -26,6 +28,7 @@ struct TrackDetailView: View {
             }
         }
         .task { await model.load() }
+        .task { await live.load() }
     }
 
     @ViewBuilder
@@ -72,6 +75,10 @@ struct TrackDetailView: View {
                     )
                 }
 
+                if !isSample {
+                    LiveReportsCard(model: live, trackName: payload.track.name)
+                }
+
                 DayTabsView(
                     evenings: model.orderedEvenings,
                     weekendCount: DayOrder.weekendCount(payload.evenings),
@@ -90,7 +97,11 @@ struct TrackDetailView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 32)
         }
-        .refreshable { await model.load() }
+        .refreshable {
+            async let forecast: Void = model.load()
+            async let reports: Void = live.load()
+            _ = await (forecast, reports)
+        }
     }
 
     private func header(_ track: TrackInfo) -> some View {

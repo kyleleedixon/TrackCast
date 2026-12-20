@@ -27,8 +27,6 @@ struct AirCardView: View {
                                 .foregroundStyle(Theme.secondaryText)
                         }
                     }
-                    row("Humidity") { Fmt.percent($0.rhPct) }
-                    row("Dew point") { Fmt.tempF($0.dewPointC) }
                     row("Grains of water") { $0.grains.map { "\(Int($0))" } ?? "—" }
                     row("Density altitude") { $0.densityAltitudeFt.map { "\(Self.feet($0)) ft" } ?? "—" }
                     row("Air density") { $0.airDensityPct.map { String(format: "%.1f%%", $0) } ?? "—" }
