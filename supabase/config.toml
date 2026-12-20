@@ -26,3 +26,7 @@ enable_anonymous_sign_ins = true
 # publishable key, which isn't a user JWT, so JWT verification is off here.
 [functions.forecast]
 verify_jwt = false
+
+# Called by pg_cron with the service-role key; the function checks the key itself.
+[functions.refresh-forecasts]
+verify_jwt = false

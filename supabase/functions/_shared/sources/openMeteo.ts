@@ -83,3 +83,24 @@ export async function fetchOpenMeteo(
   const raw = await res.json();
   return { result: parseOpenMeteo(raw), raw };
 }
+
+/**
+ * Several tracks in one request (Open-Meteo returns an array). Each location
+ * still counts as one API call against the plan's quota.
+ */
+export async function fetchOpenMeteoMany(
+  points: { lat: number; lon: number }[],
+  opts: { apiKey?: string; fetchImpl?: typeof fetch; timeoutMs?: number } = {},
+): Promise<{ result: OpenMeteoResult; raw: unknown }[]> {
+  if (points.length === 0) return [];
+  const f = opts.fetchImpl ?? fetch;
+  const url = new URL(openMeteoUrl(0, 0, opts.apiKey));
+  url.searchParams.set("latitude", points.map((p) => p.lat.toFixed(5)).join(","));
+  url.searchParams.set("longitude", points.map((p) => p.lon.toFixed(5)).join(","));
+  const res = await f(url.toString(), { signal: AbortSignal.timeout(opts.timeoutMs ?? 30_000) });
+  if (!res.ok) throw new Error(`Open-Meteo HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const json = await res.json();
+  const list = Array.isArray(json) ? json : [json];
+  if (list.length !== points.length) throw new Error(`Open-Meteo returned ${list.length} of ${points.length} locations`);
+  return list.map((raw) => ({ result: parseOpenMeteo(raw), raw }));
+}

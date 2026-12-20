@@ -2,9 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
   TrackCast privacy manifest.
-  Slice 1 collects nothing: the app only downloads forecasts.
-  Update this when slice 2 adds favorites (UserDefaults, reason CA92.1) and
-  location for "nearby", and slice 3 adds anonymous device IDs and reports.
+  Collected data: none yet. Location (for "Nearby") is rounded to ~1 km and
+  only sent to sort the list in real time; it isn't stored.
+  Accessed APIs: UserDefaults for favorites (CA92.1: the app's own data).
+  Update when slice 3 adds anonymous device IDs and crowd reports.
 -->
 <plist version="1.0">
 <dict>
@@ -15,6 +16,15 @@
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array/>
 	<key>NSPrivacyAccessedAPITypes</key>
-	<array/>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

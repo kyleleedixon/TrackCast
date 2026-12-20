@@ -22,3 +22,6 @@ supabase/.env
 *.p12
 
 .DS_Store
+
+# OSM raw downloads (regenerate with scripts/osm/import.ts)
+data/osm/*.json

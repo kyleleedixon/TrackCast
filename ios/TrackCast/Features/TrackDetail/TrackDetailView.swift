@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct TrackDetailView: View {
+    @Environment(FavoritesStore.self) private var favorites
     @State private var model: TrackDetailModel
 
     init(trackID: String) {
@@ -13,6 +14,17 @@ struct TrackDetailView: View {
             content
         }
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    favorites.toggle(model.trackID)
+                } label: {
+                    Image(systemName: favorites.contains(model.trackID) ? "star.fill" : "star")
+                        .font(.title3)
+                }
+                .accessibilityLabel(favorites.contains(model.trackID) ? "Remove from favorites" : "Add to favorites")
+            }
+        }
         .task { await model.load() }
     }
 

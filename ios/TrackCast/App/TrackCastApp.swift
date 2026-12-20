@@ -2,9 +2,12 @@ import SwiftUI
 
 @main
 struct TrackCastApp: App {
+    @State private var favorites = FavoritesStore()
+
     var body: some Scene {
         WindowGroup {
             RootView()
+                .environment(favorites)
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
         }
@@ -16,7 +19,10 @@ struct RootView: View {
 
     var body: some View {
         NavigationStack {
-            TrackDetailView(trackID: AppConfig.seedTrackID)
+            TrackListView()
+                .navigationDestination(for: TrackSummary.self) { track in
+                    TrackDetailView(trackID: track.id)
+                }
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {

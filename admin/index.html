@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrackCast Admin</title>
+<style>
+  :root { --bg:#0e0e10; --card:#1c1c20; --line:#2c2c32; --text:#f2f2f2; --dim:#a0a0a8; --amber:#f2a900; --red:#ff6b52; --green:#4cd07d; --blue:#5aa6ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:center; gap:16px; padding:12px 20px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:2; }
+  header h1 { font-size:18px; margin:0; }
+  header nav button { background:none; border:none; color:var(--dim); font:inherit; font-weight:600; padding:6px 10px; cursor:pointer; border-radius:6px; }
+  header nav button.on { color:var(--text); background:var(--card); }
+  header .who { margin-left:auto; color:var(--dim); font-size:13px; }
+  main { padding:20px; max-width:1400px; margin:0 auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  input, select, textarea { background:#111114; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px 9px; font:inherit; }
+  input:focus, select:focus, textarea:focus { outline:2px solid var(--amber); outline-offset:-1px; }
+  button.btn { background:var(--amber); color:#000; border:none; border-radius:6px; padding:8px 14px; font:inherit; font-weight:700; cursor:pointer; }
+  button.btn.ghost { background:none; color:var(--text); border:1px solid var(--line); }
+  button.btn.red { background:var(--red); }
+  button.btn.green { background:var(--green); }
+  button:disabled { opacity:.5; cursor:default; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .grid { display:grid; grid-template-columns: 1fr 420px; gap:20px; align-items:start; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--dim); font-weight:600; position:sticky; top:57px; background:var(--bg); }
+  tr.click:hover { background:#17171b; cursor:pointer; }
+  tr.sel { background:#22221a; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; font-weight:700; }
+  .s-verified { background:#173d26; color:var(--green); } .s-unverified { background:#3a3218; color:var(--amber); }
+  .s-pending { background:#1a2a40; color:var(--blue); } .s-closed { background:#3d1f1b; color:var(--red); }
+  label.f { display:block; font-size:12px; color:var(--dim); margin:10px 0 3px; }
+  label.f input, label.f textarea, label.f select { width:100%; }
+  .dim { color:var(--dim); } .small { font-size:13px; }
+  .msg { padding:10px 12px; border-radius:8px; margin:10px 0; }
+  .msg.err { background:#3d1f1b; } .msg.ok { background:#173d26; }
+  .hidden { display:none !important; }
+  a { color:var(--blue); }
+  .login { max-width:420px; margin:60px auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>TrackCast Admin</h1>
+  <nav id="nav" class="hidden">
+    <button data-tab="tracks" class="on">Tracks</button>
+    <button data-tab="import">Import CSV</button>
+  </nav>
+  <span class="who" id="who"></span>
+</header>
+
+<main>
+  <!-- Login -->
+  <section id="login" class="card login hidden">
+    <h2 style="margin-top:0">Sign in</h2>
+    <p class="dim small">Use the admin account you created in Supabase (Authentication → Users), whose
+      user ID is in the <code>admins</code> table.</p>
+    <label class="f">Supabase project URL <input id="cfgUrl" placeholder="https://abcd1234.supabase.co"></label>
+    <label class="f">Publishable (anon) key <input id="cfgKey" placeholder="sb_publishable_… or eyJ…"></label>
+    <label class="f">Email <input id="email" type="email" autocomplete="username"></label>
+    <label class="f">Password <input id="password" type="password" autocomplete="current-password"></label>
+    <div class="row" style="margin-top:14px"><button class="btn" id="loginBtn">Sign in</button></div>
+    <div id="loginMsg"></div>
+  </section>
+
+  <!-- Tracks -->
+  <section id="tab-tracks" class="hidden">
+    <div class="row" style="margin-bottom:14px">
+      <input id="q" placeholder="Search name or city" style="width:260px">
+      <select id="fStatus">
+        <option value="">All statuses</option><option>unverified</option><option>verified</option>
+        <option>pending</option><option>closed</option>
+      </select>
+      <input id="fState" placeholder="State" maxlength="2" style="width:70px;text-transform:uppercase">
+      <button class="btn ghost" id="refresh">Refresh</button>
+      <span class="dim small" id="count"></span>
+    </div>
+    <div class="grid">
+      <div><table><thead><tr><th>Name</th><th>City</th><th>St</th><th>Status</th><th>Source</th><th>Forecast</th></tr></thead>
+        <tbody id="rows"></tbody></table></div>
+      <div id="editor" class="card hidden"></div>
+    </div>
+  </section>
+
+  <!-- Import -->
+  <section id="tab-import" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0">Import tracks from CSV</h2>
+      <p class="dim small">Columns: <code>name,city,state,lat,lon,surface_notes,source_ref</code>
+        (header row required; see docs/SANCTIONING_CHECKLIST.md). Rows are imported as <b>unverified</b>.
+        Each row is checked for a matching name or a track within 1 mile.</p>
+      <div class="row"><input type="file" id="csvFile" accept=".csv,text/csv"><button class="btn" id="importBtn" disabled>Import selected</button></div>
+      <div id="importMsg"></div>
+      <table style="margin-top:12px"><thead><tr><th></th><th>Name</th><th>City</th><th>St</th><th>Lat, Lon</th><th>Possible duplicates</th></tr></thead>
+        <tbody id="importRows"></tbody></table>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const msg = (el, text, ok = false) => { $(el).innerHTML = text ? `<div class="msg ${ok ? "ok" : "err"}">${esc(text)}</div>` : ""; };
+
+let db = null;
+let tracks = [];
+let selected = null;
+
+// ── Setup & login ───────────────────────────────────────────────────────────
+$("cfgUrl").value = localStorage.getItem("tc_url") ?? "";
+$("cfgKey").value = localStorage.getItem("tc_key") ?? "";
+function connect() {
+  const url = $("cfgUrl").value.trim(), key = $("cfgKey").value.trim();
+  if (!url || !key) return null;
+  localStorage.setItem("tc_url", url); localStorage.setItem("tc_key", key);
+  return createClient(url, key);
+}
+
+async function start() {
+  db = connect();
+  if (!db) { $("login").classList.remove("hidden"); return; }
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) { $("login").classList.remove("hidden"); return; }
+  const { data: isAdmin } = await db.rpc("is_admin");
+  if (!isAdmin) {
+    msg("loginMsg", `Signed in as ${session.user.email}, but that user isn't in the admins table.`);
+    $("login").classList.remove("hidden"); return;
+  }
+  $("login").classList.add("hidden");
+  $("nav").classList.remove("hidden");
+  $("who").innerHTML = `${esc(session.user.email)} · <a href="#" id="logout">Sign out</a>`;
+  $("logout").onclick = async (e) => { e.preventDefault(); await db.auth.signOut(); location.reload(); };
+  showTab("tracks");
+  loadTracks();
+}
+
+$("loginBtn").onclick = async () => {
+  db = connect();
+  if (!db) return msg("loginMsg", "Enter the project URL and key.");
+  const { error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+  if (error) return msg("loginMsg", error.message);
+  msg("loginMsg", "");
+  start();
+};
+
+function showTab(name) {
+  for (const b of document.querySelectorAll("#nav button")) b.classList.toggle("on", b.dataset.tab === name);
+  for (const t of ["tracks", "import"]) $("tab-" + t).classList.toggle("hidden", t !== name);
+}
+for (const b of document.querySelectorAll("#nav button")) b.onclick = () => showTab(b.dataset.tab);
+
+// ── Tracks list ───────────────────────────────────────────────────────────────
+async function loadTracks() {
+  let q = db.from("admin_tracks")
+    .select("id,name,city,state,lat,lon,status,source,source_ref,surface_notes,clay_pct,clay_override,soil_note,station_id,merged_into,forecast_computed_at,last_requested_at,refresh_error,updated_at")
+    .order("state", { ascending: true }).order("name", { ascending: true }).limit(2000);
+  const status = $("fStatus").value, state = $("fState").value.trim().toUpperCase(), text = $("q").value.trim();
+  if (status) q = q.eq("status", status);
+  if (state) q = q.eq("state", state);
+  if (text) q = q.or(`name.ilike.%${text.replace(/[,()]/g, " ")}%,city.ilike.%${text.replace(/[,()]/g, " ")}%`);
+  const { data, error } = await q;
+  if (error) { $("rows").innerHTML = `<tr><td colspan="6">${esc(error.message)}</td></tr>`; return; }
+  tracks = data;
+  $("count").textContent = `${data.length} track${data.length === 1 ? "" : "s"}${data.length === 2000 ? " (first 2000)" : ""}`;
+  $("rows").innerHTML = data.map((t) => `
+    <tr class="click ${selected?.id === t.id ? "sel" : ""}" data-id="${t.id}">
+      <td><b>${esc(t.name)}</b>${t.merged_into ? ' <span class="dim small">(merged)</span>' : ""}</td>
+      <td>${esc(t.city)}</td><td>${esc(t.state)}</td>
+      <td><span class="pill s-${t.status}">${t.status}</span></td>
+      <td class="dim small">${esc(t.source)}</td>
+      <td class="dim small">${t.refresh_error ? '<span style="color:var(--red)">error</span>' : t.forecast_computed_at ? new Date(t.forecast_computed_at).toLocaleString() : "—"}</td>
+    </tr>`).join("");
+  for (const tr of document.querySelectorAll("#rows tr.click")) tr.onclick = () => edit(tr.dataset.id);
+}
+let timer;
+for (const id of ["q", "fState"]) $(id).oninput = () => { clearTimeout(timer); timer = setTimeout(loadTracks, 300); };
+$("fStatus").onchange = loadTracks;
+$("refresh").onclick = loadTracks;
+
+// ── Editor ──────────────────────────────────────────────────────────────────
+async function edit(id) {
+  selected = tracks.find((t) => t.id === id);
+  if (!selected) return;
+  for (const tr of document.querySelectorAll("#rows tr")) tr.classList.toggle("sel", tr.dataset.id === id);
+  const t = selected;
+  const osm = `https://www.openstreetmap.org/?mlat=${t.lat}&mlon=${t.lon}#map=17/${t.lat}/${t.lon}`;
+  const sat = `https://www.google.com/maps/@?api=1&map_action=map&center=${t.lat},${t.lon}&zoom=17&basemap=satellite`;
+  $("editor").classList.remove("hidden");
+  $("editor").innerHTML = `
+    <div class="row" style="justify-content:space-between"><span class="pill s-${t.status}">${t.status}</span>
+      <span class="dim small">${esc(t.source)} ${esc(t.source_ref ?? "")}</span></div>
+    <label class="f">Name <input id="e_name" value="${esc(t.name)}"></label>
+    <div class="row"><label class="f" style="flex:1">City <input id="e_city" value="${esc(t.city)}"></label>
+      <label class="f" style="width:70px">State <input id="e_state" maxlength="2" value="${esc(t.state)}"></label></div>
+    <div class="row"><label class="f" style="flex:1">Latitude <input id="e_lat" value="${t.lat}"></label>
+      <label class="f" style="flex:1">Longitude <input id="e_lon" value="${t.lon}"></label></div>
+    <div class="small"><a href="${osm}" target="_blank" rel="noopener">OpenStreetMap</a> ·
+      <a href="${sat}" target="_blank" rel="noopener">Satellite view</a> (check the pin is on the oval)</div>
+    <label class="f">Surface notes <textarea id="e_notes" rows="2">${esc(t.surface_notes)}</textarea></label>
+    <div class="row"><label class="f" style="flex:1">Clay % override <input id="e_clay" value="${t.clay_override ?? ""}" placeholder="${t.clay_pct ?? "unknown"} from SSURGO"></label>
+      <label class="f" style="flex:1">Station ID (later) <input id="e_station" value="${esc(t.station_id)}"></label></div>
+    <div class="dim small">${esc(t.soil_note ?? "Soil not looked up yet")}</div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="saveBtn">Save</button>
+      ${t.status !== "verified" ? '<button class="btn green" id="verifyBtn">Save &amp; verify</button>' : ""}
+      ${t.status !== "closed" ? '<button class="btn red" id="closeBtn">Close</button>' : '<button class="btn ghost" id="reopenBtn">Reopen as unverified</button>'}
+    </div>
+    <div id="editMsg"></div>
+    <h3 style="margin:18px 0 6px;font-size:15px">Within 1 mile</h3>
+    <div id="nearby" class="small dim">Checking…</div>
+    <h3 style="margin:18px 0 6px;font-size:15px">Merge this track into…</h3>
+    <div class="row"><input id="mergeQ" placeholder="Search the track to keep" style="flex:1"></div>
+    <div id="mergeList" class="small"></div>`;
+
+  $("saveBtn").onclick = () => save();
+  if ($("verifyBtn")) $("verifyBtn").onclick = () => save({ status: "verified" });
+  if ($("closeBtn")) $("closeBtn").onclick = () => confirm(`Close "${t.name}"? It disappears from the app.`) && save({ status: "closed" });
+  if ($("reopenBtn")) $("reopenBtn").onclick = () => save({ status: "unverified", merged_into: null });
+
+  const { data: near } = await db.rpc("nearby_tracks", { p_lat: t.lat, p_lon: t.lon, p_miles: 1 });
+  const others = (near ?? []).filter((n) => n.id !== t.id);
+  $("nearby").innerHTML = others.length
+    ? others.map((n) => `<div>${esc(n.name)} · ${esc(n.city ?? "")} ${esc(n.state ?? "")} · ${n.distance_miles.toFixed(2)} mi
+        <span class="pill s-${n.status}">${n.status}</span> <a href="#" data-merge="${n.id}">merge this one into that</a></div>`).join("")
+    : "No other tracks within 1 mile.";
+  for (const a of document.querySelectorAll("[data-merge]")) a.onclick = (e) => { e.preventDefault(); merge(a.dataset.merge); };
+
+  $("mergeQ").oninput = async () => {
+    const text = $("mergeQ").value.trim();
+    if (text.length < 2) { $("mergeList").innerHTML = ""; return; }
+    const { data } = await db.from("tracks").select("id,name,city,state,status").ilike("name", `%${text}%`)
+      .is("merged_into", null).neq("id", t.id).limit(10);
+    $("mergeList").innerHTML = (data ?? []).map((n) =>
+      `<div style="margin-top:4px">${esc(n.name)} · ${esc(n.city ?? "")} ${esc(n.state ?? "")} <a href="#" data-merge2="${n.id}">merge into this</a></div>`).join("");
+    for (const a of document.querySelectorAll("[data-merge2]")) a.onclick = (e) => { e.preventDefault(); merge(a.dataset.merge2); };
+  };
+}
+
+async function save(extra = {}) {
+  const lat = Number($("e_lat").value), lon = Number($("e_lon").value);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return msg("editMsg", "Latitude/longitude look wrong.");
+  const clay = $("e_clay").value.trim();
+  if (clay && !(Number(clay) >= 0 && Number(clay) <= 100)) return msg("editMsg", "Clay % must be 0–100.");
+  const moved = lat !== selected.lat || lon !== selected.lon;
+  const patch = {
+    name: $("e_name").value.trim(), city: $("e_city").value.trim() || null,
+    state: $("e_state").value.trim().toUpperCase() || null, lat, lon,
+    surface_notes: $("e_notes").value.trim() || null,
+    clay_override: clay ? Number(clay) : null, station_id: $("e_station").value.trim() || null,
+    // Moving the pin means soil must be looked up again.
+    ...(moved ? { clay_pct: null, soil_fetched_at: null, soil_note: null } : {}),
+    ...extra,
+  };
+  if (!patch.name) return msg("editMsg", "Name is required.");
+  const { error } = await db.from("tracks").update(patch).eq("id", selected.id);
+  if (error) return msg("editMsg", error.message);
+  msg("editMsg", "Saved.", true);
+  await loadTracks(); edit(selected.id);
+}
+
+async function merge(keepId) {
+  const keep = tracks.find((t) => t.id === keepId);
+  if (!confirm(`Merge "${selected.name}" into ${keep ? `"${keep.name}"` : "the selected track"}? "${selected.name}" will be hidden.`)) return;
+  const { error } = await db.rpc("admin_merge_tracks", { p_duplicate: selected.id, p_keep: keepId });
+  if (error) return msg("editMsg", error.message);
+  msg("editMsg", "Merged.", true);
+  await loadTracks(); edit(keepId);
+}
+
+// ── CSV import ──────────────────────────────────────────────────────────────
+function parseCsv(text) {
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter((r) => r.some((v) => v.trim()));
+}
+
+let importRows = [];
+$("csvFile").onchange = async () => {
+  const file = $("csvFile").files[0];
+  if (!file) return;
+  const rows = parseCsv(await file.text());
+  const head = rows.shift()?.map((h) => h.trim().toLowerCase()) ?? [];
+  for (const need of ["name", "state", "lat", "lon"]) if (!head.includes(need)) return msg("importMsg", `Missing column: ${need}`);
+  const col = (r, n) => (head.indexOf(n) >= 0 ? (r[head.indexOf(n)] ?? "").trim() : "");
+  importRows = [];
+  for (const r of rows) {
+    const item = { name: col(r, "name"), city: col(r, "city") || null, state: col(r, "state").toUpperCase(),
+      lat: Number(col(r, "lat")), lon: Number(col(r, "lon")), surface_notes: col(r, "surface_notes") || null,
+      source_ref: col(r, "source_ref") || null, problems: [], dupes: [] };
+    if (!item.name) item.problems.push("no name");
+    if (!/^[A-Z]{2}$/.test(item.state)) item.problems.push("bad state");
+    if (!Number.isFinite(item.lat) || !Number.isFinite(item.lon) || Math.abs(item.lat) > 90 || Math.abs(item.lon) > 180) item.problems.push("bad coordinates");
+    importRows.push(item);
+  }
+  msg("importMsg", `Checking ${importRows.length} rows for duplicates…`, true);
+  for (const item of importRows) {
+    if (item.problems.length) continue;
+    const [{ data: near }, { data: same }] = await Promise.all([
+      db.rpc("nearby_tracks", { p_lat: item.lat, p_lon: item.lon, p_miles: 1 }),
+      db.from("tracks").select("id,name,city,state,status").ilike("name", item.name).is("merged_into", null).limit(5),
+    ]);
+    const seen = new Set();
+    for (const d of [...(near ?? []), ...(same ?? [])]) if (!seen.has(d.id)) { seen.add(d.id); item.dupes.push(d); }
+  }
+  renderImport();
+};
+
+function renderImport() {
+  $("importRows").innerHTML = importRows.map((r, i) => `
+    <tr><td><input type="checkbox" data-i="${i}" ${r.problems.length ? "disabled" : r.dupes.length ? "" : "checked"}></td>
+      <td>${esc(r.name)}${r.problems.length ? ` <span style="color:var(--red)">${esc(r.problems.join(", "))}</span>` : ""}</td>
+      <td>${esc(r.city)}</td><td>${esc(r.state)}</td><td class="small">${r.lat}, ${r.lon}</td>
+      <td class="small">${r.dupes.map((d) => `${esc(d.name)} (${esc(d.state ?? "")}${d.distance_miles != null ? `, ${d.distance_miles.toFixed(2)} mi` : ""})`).join("<br>") || '<span class="dim">none</span>'}</td></tr>`).join("");
+  const n = importRows.filter((r) => !r.problems.length && !r.dupes.length).length;
+  msg("importMsg", `${importRows.length} rows. ${n} look new (checked). Rows with possible duplicates are unchecked; tick them if they're really different tracks.`, true);
+  $("importBtn").disabled = false;
+}
+
+$("importBtn").onclick = async () => {
+  const picked = [...document.querySelectorAll("#importRows input:checked")].map((c) => importRows[Number(c.dataset.i)]);
+  if (!picked.length) return msg("importMsg", "Nothing selected.");
+  const rows = picked.map((r) => ({ name: r.name, city: r.city, state: r.state, lat: r.lat, lon: r.lon,
+    surface_notes: r.surface_notes, source_ref: r.source_ref, status: "unverified", source: "sanction_csv" }));
+  const { error } = await db.from("tracks").insert(rows);
+  if (error) return msg("importMsg", error.message);
+  msg("importMsg", `Imported ${rows.length} tracks as unverified.`, true);
+  $("importBtn").disabled = true; $("importRows").innerHTML = ""; $("csvFile").value = "";
+  loadTracks();
+};
+
+start();
+</script>
+</body>
+</html>

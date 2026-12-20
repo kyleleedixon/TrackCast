@@ -48,6 +48,39 @@ struct APIClient {
         return try Self.decode(data)
     }
 
+    /// Track list: search text and/or the user's (rounded) location for distance sorting.
+    func fetchTracks(query: String, near: (lat: Double, lon: Double)?) async throws -> [TrackSummary] {
+        guard let base = AppConfig.supabaseURL, let key = AppConfig.supabaseKey else {
+            throw APIError.notConfigured
+        }
+        var body: [String: Any] = ["p_limit": 500]
+        if !query.isEmpty { body["p_query"] = query }
+        if let near {
+            body["p_lat"] = near.lat
+            body["p_lon"] = near.lon
+        }
+        var request = URLRequest(url: base.appendingPathComponent("rest/v1/rpc/track_list"))
+        request.httpMethod = "POST"
+        request.timeoutInterval = 20
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(key, forHTTPHeaderField: "apikey")
+        if key.hasPrefix("eyJ") {
+            request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
+        }
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse else { throw APIError.badResponse }
+        guard (200..<300).contains(http.statusCode) else {
+            throw APIError.http(http.statusCode, String(data: data, encoding: .utf8) ?? "")
+        }
+        do {
+            return try JSONDecoder().decode([TrackSummary].self, from: data)
+        } catch {
+            throw APIError.decoding("track list")
+        }
+    }
+
     static func decode(_ data: Data) throws -> ForecastPayload {
         do {
             return try JSONDecoder().decode(ForecastPayload.self, from: data)

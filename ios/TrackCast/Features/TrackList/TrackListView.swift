@@ -1,0 +1,215 @@
+import SwiftUI
+
+@MainActor
+@Observable
+final class TrackListModel {
+    var tracks: [TrackSummary] = []
+    var isLoading = false
+    var error: String?
+    var isSample = false
+    var nearbyOn = false
+    var location: (lat: Double, lon: Double)?
+
+    private let api = APIClient()
+    private let locator = LocationService()
+
+    func load(query: String) async {
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            if AppConfig.isBackendConfigured {
+                tracks = try await api.fetchTracks(query: query, near: nearbyOn ? location : nil)
+                isSample = false
+            } else {
+                let sample = try APIClient.loadSample()
+                let row = TrackSummary(sample: sample)
+                let matches = query.isEmpty || row.name.localizedCaseInsensitiveContains(query)
+                tracks = matches ? [row] : []
+                isSample = true
+            }
+            error = nil
+        } catch {
+            if tracks.isEmpty { self.error = error.localizedDescription }
+        }
+    }
+
+    func toggleNearby(query: String) async {
+        if nearbyOn {
+            nearbyOn = false
+            await load(query: query)
+            return
+        }
+        do {
+            let coord = try await locator.currentLocation()
+            location = (coord.latitude, coord.longitude)
+            nearbyOn = true
+            error = nil
+            await load(query: query)
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+}
+
+struct TrackListView: View {
+    @Environment(FavoritesStore.self) private var favorites
+    @State private var model = TrackListModel()
+    @State private var query = ""
+
+    private var favoriteTracks: [TrackSummary] {
+        model.tracks.filter { favorites.contains($0.id) }
+    }
+
+    var body: some View {
+        List {
+            if model.isSample {
+                Section {
+                    Text("Sample data: the live server isn't connected in this build, so only the sample track is listed.")
+                        .font(.callout.weight(.semibold))
+                        .foregroundStyle(Theme.accent)
+                }
+                .listRowBackground(Theme.card)
+            }
+            if let error = model.error {
+                Section {
+                    Text(error)
+                        .foregroundStyle(Theme.warning)
+                }
+                .listRowBackground(Theme.card)
+            }
+            if !favoriteTracks.isEmpty && query.isEmpty {
+                Section("Favorites") {
+                    ForEach(favoriteTracks) { track in row(track) }
+                }
+            }
+            Section(model.nearbyOn ? "Nearest tracks" : "All tracks") {
+                if model.tracks.isEmpty && !model.isLoading && model.error == nil {
+                    Text(query.isEmpty ? "No tracks yet." : "No tracks match \"\(query)\".")
+                        .foregroundStyle(Theme.secondaryText)
+                }
+                ForEach(model.tracks) { track in row(track) }
+            }
+            Section {
+                Text("Tonight's call is the middle of the evening (about 7:30–9 PM). Track locations © OpenStreetMap contributors.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.secondaryText)
+            }
+            .listRowBackground(Color.clear)
+        }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(Theme.background.ignoresSafeArea())
+        .navigationTitle("Tracks")
+        .searchable(text: $query, prompt: "Track, city or state")
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    Task { await model.toggleNearby(query: query) }
+                } label: {
+                    Label("Nearby", systemImage: model.nearbyOn ? "location.fill" : "location")
+                        .labelStyle(.titleAndIcon)
+                }
+                .accessibilityHint(model.nearbyOn ? "Stops sorting by distance" : "Sorts tracks by distance from you")
+            }
+        }
+        .overlay {
+            if model.isLoading && model.tracks.isEmpty {
+                ProgressView()
+            }
+        }
+        .task(id: query) {
+            // Runs on appear, then again (debounced) whenever the search text changes.
+            if !query.isEmpty { try? await Task.sleep(nanoseconds: 300_000_000) }
+            if !Task.isCancelled { await model.load(query: query) }
+        }
+        .refreshable { await model.load(query: query) }
+    }
+
+    private func row(_ track: TrackSummary) -> some View {
+        NavigationLink(value: track) {
+            TrackRow(track: track, isFavorite: favorites.contains(track.id))
+        }
+        .listRowBackground(Theme.card)
+        .swipeActions(edge: .trailing) {
+            Button {
+                favorites.toggle(track.id)
+            } label: {
+                Label(favorites.contains(track.id) ? "Unfavorite" : "Favorite",
+                      systemImage: favorites.contains(track.id) ? "star.slash" : "star")
+            }
+            .tint(Theme.accent)
+        }
+    }
+}
+
+private struct TrackRow: View {
+    let track: TrackSummary
+    let isFavorite: Bool
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    if isFavorite {
+                        Image(systemName: "star.fill")
+                            .font(.caption)
+                            .foregroundStyle(Theme.accent)
+                    }
+                    Text(track.name)
+                        .font(.headline)
+                        .foregroundStyle(Color.white)
+                        .lineLimit(2)
+                }
+                HStack(spacing: 6) {
+                    Text(track.place)
+                    if let miles = track.distanceMiles {
+                        Text("· \(Int(miles.rounded())) mi")
+                    }
+                }
+                .font(.subheadline)
+                .foregroundStyle(Theme.secondaryText)
+                if track.isUnverified {
+                    Text("Unverified location")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(Theme.secondaryText)
+                }
+            }
+            Spacer(minLength: 8)
+            TonightChip(label: track.tonightLabel, rainRisk: track.tonightRainRisk)
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct TonightChip: View {
+    let label: ConditionLabel?
+    let rainRisk: Bool
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Text("TONIGHT")
+                .font(.system(size: 9, weight: .heavy))
+                .foregroundStyle(Theme.secondaryText)
+            if rainRisk {
+                Label("Rain", systemImage: "cloud.rain.fill")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(Theme.rain)
+                    .labelStyle(.titleAndIcon)
+            } else if let label {
+                Text(label.title)
+                    .font(.footnote.weight(.heavy))
+                    .foregroundStyle(label.onColor)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(label.color)
+                    .clipShape(Capsule())
+            } else {
+                Text("—")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(Theme.secondaryText)
+            }
+        }
+        .frame(minWidth: 72)
+    }
+}
