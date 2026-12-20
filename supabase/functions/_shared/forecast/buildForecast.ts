@@ -36,6 +36,9 @@ export interface EveningPayload {
   comeback: boolean;
   confidence: string;
   confidenceReasons: string[];
+  /** "low" | "medium" | "high" chance the Late period goes Black; null with a rain-risk warning. */
+  rubberRisk: string | null;
+  rubberRiskFactors: string[];
   summary: string;
   notes: string[];
   rain72h: {
@@ -161,6 +164,8 @@ export function buildForecast(args: {
       comeback: out.comeback,
       confidence: out.confidence,
       confidenceReasons: out.confidenceReasons,
+      rubberRisk: out.rubberRisk,
+      rubberRiskFactors: out.rubberRiskFactors,
       summary: out.summary,
       notes: out.notes,
       rain72h: { totalMm: r(rainHourly.reduce((a, b) => a + b.mm, 0)), hourly: rainHourly, days },
@@ -173,13 +178,19 @@ export function buildForecast(args: {
       lead_days: i,
       model_version: MODEL_VERSION,
       calibration: out.inputs.calibration,
-      inputs: { ...out.inputs, sunsetLocal: clock(sunsetHours), forecastSource: args.forecastSource, rainSource: args.rainSource },
+      inputs: {
+        ...out.inputs,
+        rubberRiskPoints: out.rubberRiskPoints,
+        rubberRiskFactors: out.rubberRiskFactors,
+        sunsetLocal: clock(sunsetHours), forecastSource: args.forecastSource, rainSource: args.rainSource,
+      },
       moisture: Object.fromEntries(out.periods.map((p) => [p.key, p.moisture])),
       early: out.periods[0].label,
       middle: out.periods[1].label,
       late: out.periods[2].label,
       comeback: out.comeback,
       rain_risk: out.rainRisk,
+      rubber_risk: out.rubberRisk,
       confidence: out.confidence,
       summary: out.summary,
     });

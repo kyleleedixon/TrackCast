@@ -53,6 +53,9 @@ struct Evening: Decodable, Identifiable, Hashable {
     let comeback: Bool
     let confidence: String    // "low" | "medium" | "high"
     let confidenceReasons: [String]
+    /// "low" | "medium" | "high": chance the Late period goes Black. Nil with a rain-risk warning.
+    let rubberRisk: String?
+    let rubberRiskFactors: [String]?
     let summary: String
     let notes: [String]
     let rain72h: Rain72h

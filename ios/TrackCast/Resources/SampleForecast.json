@@ -1,7 +1,7 @@
 {
   "payloadVersion": 1,
-  "modelVersion": "rules-1.0.0",
-  "computedAt": "2026-12-20T04:54:52.502Z",
+  "modelVersion": "rules-1.1.0",
+  "computedAt": "2026-12-20T21:17:26.083Z",
   "track": {
     "id": "00000000-0000-0000-0000-000000000001",
     "name": "Eldora Speedway",
@@ -20,8 +20,8 @@
   },
   "evenings": [
     {
-      "date": "2026-12-19",
-      "weekday": "Sat",
+      "date": "2026-12-20",
+      "weekday": "Sun",
       "leadDays": 0,
       "isTonight": true,
       "sunset": "17:14",
@@ -32,17 +32,17 @@
         {
           "key": "early",
           "label": "tacky",
-          "moisture": 0.639
+          "moisture": 0.635
         },
         {
           "key": "middle",
           "label": "tacky",
-          "moisture": 0.557
+          "moisture": 0.553
         },
         {
           "key": "late",
           "label": "slick",
-          "moisture": 0.464
+          "moisture": 0.462
         }
       ],
       "comeback": false,
@@ -51,428 +51,10 @@
         "Tonight's forecast",
         "On the line between two conditions"
       ],
-      "summary": "Tacky early and through the middle, slick late.",
-      "notes": [
-        "Track crews water and work the surface, which can change conditions from what the weather alone suggests.",
-        "Soil data unavailable for this spot; assumed an average clay content."
-      ],
-      "rain72h": {
-        "totalMm": 0,
-        "hourly": [
-          {
-            "time": "2026-12-16T18:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-16T19:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-16T20:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-16T21:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-16T22:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-16T23:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T00:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T01:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T02:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T03:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T04:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T05:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T06:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T07:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T08:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T09:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T10:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T11:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T12:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T13:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T14:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T15:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T16:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T17:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T18:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T19:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T20:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T21:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T22:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-17T23:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T00:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T01:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T02:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T03:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T04:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T05:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T06:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T07:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T08:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T09:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T10:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T11:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T12:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T13:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T14:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T15:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T16:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T17:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T18:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T19:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T20:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T21:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T22:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-18T23:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-19T00:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-19T01:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-19T02:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-19T03:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-19T04:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-19T05:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-19T06:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-19T07:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-19T08:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-19T09:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-19T10:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-19T11:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-19T12:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-19T13:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-19T14:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-19T15:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-19T16:00",
-            "mm": 0
-          },
-          {
-            "time": "2026-12-19T17:00",
-            "mm": 0
-          }
-        ],
-        "days": [
-          {
-            "date": "2026-12-16",
-            "weekday": "Wed",
-            "mm": 0,
-            "partial": true,
-            "sameDay": false
-          },
-          {
-            "date": "2026-12-17",
-            "weekday": "Thu",
-            "mm": 0,
-            "partial": false,
-            "sameDay": false
-          },
-          {
-            "date": "2026-12-18",
-            "weekday": "Fri",
-            "mm": 0,
-            "partial": false,
-            "sameDay": false
-          },
-          {
-            "date": "2026-12-19",
-            "weekday": "Sat",
-            "mm": 0,
-            "partial": true,
-            "sameDay": true
-          }
-        ]
-      },
-      "hourly": [
-        {
-          "time": "2026-12-19T18:00",
-          "tempC": 1.4,
-          "rhPct": 67,
-          "dewPointC": -4.1,
-          "windMs": 4.8,
-          "cloudPct": 75,
-          "precipMm": 0,
-          "precipProbPct": 1
-        },
-        {
-          "time": "2026-12-19T19:00",
-          "tempC": 1.2,
-          "rhPct": 65,
-          "dewPointC": -4.6,
-          "windMs": 5.8,
-          "cloudPct": 88,
-          "precipMm": 0,
-          "precipProbPct": 1
-        },
-        {
-          "time": "2026-12-19T20:00",
-          "tempC": 1.2,
-          "rhPct": 71,
-          "dewPointC": -3.5,
-          "windMs": 4.7,
-          "cloudPct": 4,
-          "precipMm": 0,
-          "precipProbPct": 1
-        },
-        {
-          "time": "2026-12-19T21:00",
-          "tempC": 1.4,
-          "rhPct": 69,
-          "dewPointC": -3.7,
-          "windMs": 6.8,
-          "cloudPct": 50,
-          "precipMm": 0,
-          "precipProbPct": 1
-        },
-        {
-          "time": "2026-12-19T22:00",
-          "tempC": 1.9,
-          "rhPct": 68,
-          "dewPointC": -3.4,
-          "windMs": 7.3,
-          "cloudPct": 98,
-          "precipMm": 0,
-          "precipProbPct": 2
-        },
-        {
-          "time": "2026-12-19T23:00",
-          "tempC": 1.1,
-          "rhPct": 73,
-          "dewPointC": -3.2,
-          "windMs": 7.1,
-          "cloudPct": 64,
-          "precipMm": 0,
-          "precipProbPct": 3
-        }
-      ]
-    },
-    {
-      "date": "2026-12-20",
-      "weekday": "Sun",
-      "leadDays": 1,
-      "isTonight": false,
-      "sunset": "17:14",
-      "predictionId": null,
-      "rainRisk": false,
-      "rainRiskDetail": null,
-      "periods": [
-        {
-          "key": "early",
-          "label": "tacky",
-          "moisture": 0.641
-        },
-        {
-          "key": "middle",
-          "label": "tacky",
-          "moisture": 0.561
-        },
-        {
-          "key": "late",
-          "label": "slick",
-          "moisture": 0.47
-        }
-      ],
-      "comeback": false,
-      "confidence": "medium",
-      "confidenceReasons": [
-        "1 day out",
-        "On the line between two conditions"
+      "rubberRisk": "low",
+      "rubberRiskFactors": [
+        "No recent rain",
+        "Most laps run by late"
       ],
       "summary": "Tacky early and through the middle, slick late.",
       "notes": [
@@ -805,70 +387,70 @@
       "hourly": [
         {
           "time": "2026-12-20T18:00",
-          "tempC": 4.9,
-          "rhPct": 88,
-          "dewPointC": 3.1,
-          "windMs": 6.2,
-          "cloudPct": 2,
+          "tempC": 5.3,
+          "rhPct": 82,
+          "dewPointC": 2.5,
+          "windMs": 6.4,
+          "cloudPct": 24,
           "precipMm": 0,
-          "precipProbPct": 5
+          "precipProbPct": 2
         },
         {
           "time": "2026-12-20T19:00",
-          "tempC": 4.8,
-          "rhPct": 88,
-          "dewPointC": 3,
-          "windMs": 6.4,
-          "cloudPct": 2,
+          "tempC": 5.1,
+          "rhPct": 81,
+          "dewPointC": 2.1,
+          "windMs": 7.3,
+          "cloudPct": 1,
           "precipMm": 0,
-          "precipProbPct": 5
+          "precipProbPct": 2
         },
         {
           "time": "2026-12-20T20:00",
-          "tempC": 4.7,
-          "rhPct": 89,
-          "dewPointC": 3,
-          "windMs": 6.1,
-          "cloudPct": 16,
+          "tempC": 4.9,
+          "rhPct": 83,
+          "dewPointC": 2.2,
+          "windMs": 7.9,
+          "cloudPct": 2,
           "precipMm": 0,
-          "precipProbPct": 4
+          "precipProbPct": 2
         },
         {
           "time": "2026-12-20T21:00",
-          "tempC": 4.9,
-          "rhPct": 92,
-          "dewPointC": 3.7,
-          "windMs": 6,
-          "cloudPct": 13,
+          "tempC": 4.8,
+          "rhPct": 83,
+          "dewPointC": 2.1,
+          "windMs": 7.6,
+          "cloudPct": 0,
           "precipMm": 0,
-          "precipProbPct": 2
+          "precipProbPct": 1
         },
         {
           "time": "2026-12-20T22:00",
           "tempC": 4.5,
-          "rhPct": 92,
-          "dewPointC": 3.3,
-          "windMs": 5.1,
-          "cloudPct": 61,
+          "rhPct": 83,
+          "dewPointC": 1.8,
+          "windMs": 6.9,
+          "cloudPct": 0,
           "precipMm": 0,
-          "precipProbPct": 2
+          "precipProbPct": 1
         },
         {
           "time": "2026-12-20T23:00",
-          "tempC": 3.5,
-          "rhPct": 92,
-          "dewPointC": 2.4,
-          "windMs": 4.3,
-          "cloudPct": 7,
+          "tempC": 4.3,
+          "rhPct": 85,
+          "dewPointC": 2,
+          "windMs": 6.6,
+          "cloudPct": 0,
           "precipMm": 0,
-          "precipProbPct": 2
+          "precipProbPct": 1
         }
       ]
     },
     {
       "date": "2026-12-21",
       "weekday": "Mon",
-      "leadDays": 2,
+      "leadDays": 1,
       "isTonight": false,
       "sunset": "17:15",
       "predictionId": null,
@@ -878,24 +460,29 @@
         {
           "key": "early",
           "label": "tacky",
-          "moisture": 0.641
+          "moisture": 0.637
         },
         {
           "key": "middle",
           "label": "tacky",
-          "moisture": 0.558
+          "moisture": 0.556
         },
         {
           "key": "late",
           "label": "slick",
-          "moisture": 0.468
+          "moisture": 0.466
         }
       ],
       "comeback": false,
-      "confidence": "low",
+      "confidence": "medium",
       "confidenceReasons": [
-        "2 days out",
+        "1 day out",
         "On the line between two conditions"
+      ],
+      "rubberRisk": "low",
+      "rubberRiskFactors": [
+        "No recent rain",
+        "Most laps run by late"
       ],
       "summary": "Tacky early and through the middle, slick late.",
       "notes": [
@@ -1228,70 +815,70 @@
       "hourly": [
         {
           "time": "2026-12-21T18:00",
-          "tempC": 4.5,
-          "rhPct": 82,
-          "dewPointC": 1.6,
-          "windMs": 2.8,
-          "cloudPct": 12,
+          "tempC": 4,
+          "rhPct": 75,
+          "dewPointC": 0,
+          "windMs": 2.7,
+          "cloudPct": 34,
           "precipMm": 0,
-          "precipProbPct": 0
+          "precipProbPct": 2
         },
         {
           "time": "2026-12-21T19:00",
-          "tempC": 4.3,
-          "rhPct": 87,
-          "dewPointC": 2.4,
+          "tempC": 3.1,
+          "rhPct": 81,
+          "dewPointC": 0.1,
           "windMs": 3,
-          "cloudPct": 70,
+          "cloudPct": 41,
           "precipMm": 0,
-          "precipProbPct": 0
+          "precipProbPct": 2
         },
         {
           "time": "2026-12-21T20:00",
-          "tempC": 4.6,
-          "rhPct": 91,
-          "dewPointC": 3.3,
-          "windMs": 3.4,
+          "tempC": 2.6,
+          "rhPct": 85,
+          "dewPointC": 0.4,
+          "windMs": 3.1,
           "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 0
+          "precipProbPct": 2
         },
         {
           "time": "2026-12-21T21:00",
-          "tempC": 4.5,
-          "rhPct": 91,
-          "dewPointC": 3.2,
-          "windMs": 3.6,
+          "tempC": 2.3,
+          "rhPct": 86,
+          "dewPointC": 0.2,
+          "windMs": 3.3,
           "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 0
+          "precipProbPct": 2
         },
         {
           "time": "2026-12-21T22:00",
-          "tempC": 4.3,
-          "rhPct": 92,
-          "dewPointC": 3.2,
+          "tempC": 2.1,
+          "rhPct": 86,
+          "dewPointC": 0,
           "windMs": 3.8,
-          "cloudPct": 96,
+          "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 0
+          "precipProbPct": 1
         },
         {
           "time": "2026-12-21T23:00",
-          "tempC": 4.2,
-          "rhPct": 94,
-          "dewPointC": 3.4,
-          "windMs": 3.7,
+          "tempC": 2.3,
+          "rhPct": 85,
+          "dewPointC": 0,
+          "windMs": 5,
           "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 0
+          "precipProbPct": 1
         }
       ]
     },
     {
       "date": "2026-12-22",
       "weekday": "Tue",
-      "leadDays": 3,
+      "leadDays": 2,
       "isTonight": false,
       "sunset": "17:15",
       "predictionId": null,
@@ -1301,24 +888,28 @@
         {
           "key": "early",
           "label": "tacky",
-          "moisture": 0.627
+          "moisture": 0.629
         },
         {
           "key": "middle",
           "label": "tacky",
-          "moisture": 0.544
+          "moisture": 0.546
         },
         {
           "key": "late",
           "label": "slick",
-          "moisture": 0.45
+          "moisture": 0.454
         }
       ],
       "comeback": false,
-      "confidence": "low",
+      "confidence": "medium",
       "confidenceReasons": [
-        "3 days out",
-        "43% chance of rain this evening"
+        "2 days out"
+      ],
+      "rubberRisk": "low",
+      "rubberRiskFactors": [
+        "No recent rain",
+        "Most laps run by late"
       ],
       "summary": "Tacky early and through the middle, slick late.",
       "notes": [
@@ -1651,108 +1242,110 @@
       "hourly": [
         {
           "time": "2026-12-22T18:00",
-          "tempC": 8.1,
-          "rhPct": 68,
-          "dewPointC": 2.5,
-          "windMs": 5.8,
-          "cloudPct": 100,
+          "tempC": 8.7,
+          "rhPct": 72,
+          "dewPointC": 4,
+          "windMs": 6.6,
+          "cloudPct": 73,
           "precipMm": 0,
           "precipProbPct": 2
         },
         {
           "time": "2026-12-22T19:00",
           "tempC": 8.1,
-          "rhPct": 70,
-          "dewPointC": 2.9,
-          "windMs": 6.2,
-          "cloudPct": 100,
+          "rhPct": 76,
+          "dewPointC": 4.2,
+          "windMs": 6.4,
+          "cloudPct": 99,
           "precipMm": 0,
           "precipProbPct": 2
         },
         {
           "time": "2026-12-22T20:00",
-          "tempC": 8.6,
-          "rhPct": 68,
-          "dewPointC": 3,
-          "windMs": 6.3,
-          "cloudPct": 100,
+          "tempC": 7.9,
+          "rhPct": 76,
+          "dewPointC": 3.9,
+          "windMs": 6.4,
+          "cloudPct": 45,
           "precipMm": 0,
-          "precipProbPct": 43
+          "precipProbPct": 16
         },
         {
           "time": "2026-12-22T21:00",
-          "tempC": 9,
-          "rhPct": 66,
-          "dewPointC": 3,
-          "windMs": 6.2,
+          "tempC": 7.9,
+          "rhPct": 74,
+          "dewPointC": 3.5,
+          "windMs": 5.9,
           "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 43
+          "precipProbPct": 16
         },
         {
           "time": "2026-12-22T22:00",
-          "tempC": 8.7,
-          "rhPct": 68,
+          "tempC": 7.5,
+          "rhPct": 74,
           "dewPointC": 3.2,
-          "windMs": 5.3,
-          "cloudPct": 100,
+          "windMs": 5.6,
+          "cloudPct": 95,
           "precipMm": 0,
-          "precipProbPct": 43
+          "precipProbPct": 16
         },
         {
           "time": "2026-12-22T23:00",
-          "tempC": 8.6,
-          "rhPct": 70,
-          "dewPointC": 3.5,
-          "windMs": 5.5,
+          "tempC": 8,
+          "rhPct": 71,
+          "dewPointC": 3.1,
+          "windMs": 5.9,
           "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 43
+          "precipProbPct": 16
         }
       ]
     },
     {
       "date": "2026-12-23",
       "weekday": "Wed",
-      "leadDays": 4,
+      "leadDays": 3,
       "isTonight": false,
       "sunset": "17:16",
       "predictionId": null,
       "rainRisk": true,
       "rainRiskDetail": {
-        "maxProbPct": 78,
-        "totalMm": 8.5,
-        "peakTime": "23:00"
+        "maxProbPct": 73,
+        "totalMm": 2.2,
+        "peakTime": "20:00"
       },
       "periods": [
         {
           "key": "early",
           "label": null,
-          "moisture": 0.962
+          "moisture": 0.928
         },
         {
           "key": "middle",
           "label": null,
-          "moisture": 0.882
+          "moisture": 0.848
         },
         {
           "key": "late",
           "label": null,
-          "moisture": 0.792
+          "moisture": 0.758
         }
       ],
       "comeback": false,
-      "confidence": "low",
+      "confidence": "medium",
       "confidenceReasons": [
-        "4 days out"
+        "3 days out"
       ],
-      "summary": "Rain risk: up to 78% chance of rain 6–11 PM, heaviest around 11 PM, about 0.3\" total. No condition call until it passes.",
+      "rubberRisk": null,
+      "rubberRiskFactors": [],
+      "summary": "Rain risk: up to 73% chance of rain 6–11 PM, heaviest around 8 PM, about 0.09\" total. No condition call until it passes.",
       "notes": [
         "Track crews water and work the surface, which can change conditions from what the weather alone suggests.",
         "Soil data unavailable for this spot; assumed an average clay content."
       ],
       "rain72h": {
-        "totalMm": 16.4,
+        "totalMm": 14.6,
         "hourly": [
           {
             "time": "2026-12-20T18:00",
@@ -1976,39 +1569,39 @@
           },
           {
             "time": "2026-12-23T01:00",
-            "mm": 0.1
+            "mm": 0
           },
           {
             "time": "2026-12-23T02:00",
-            "mm": 0.3
+            "mm": 0
           },
           {
             "time": "2026-12-23T03:00",
-            "mm": 2.6
+            "mm": 0
           },
           {
             "time": "2026-12-23T04:00",
-            "mm": 7
+            "mm": 0.5
           },
           {
             "time": "2026-12-23T05:00",
-            "mm": 3
+            "mm": 1.3
           },
           {
             "time": "2026-12-23T06:00",
-            "mm": 1.8
+            "mm": 3.1
           },
           {
             "time": "2026-12-23T07:00",
-            "mm": 0.9
+            "mm": 5.2
           },
           {
             "time": "2026-12-23T08:00",
-            "mm": 0.2
+            "mm": 3
           },
           {
             "time": "2026-12-23T09:00",
-            "mm": 0.5
+            "mm": 0.1
           },
           {
             "time": "2026-12-23T10:00",
@@ -2036,11 +1629,11 @@
           },
           {
             "time": "2026-12-23T16:00",
-            "mm": 0
+            "mm": 0.5
           },
           {
             "time": "2026-12-23T17:00",
-            "mm": 0
+            "mm": 0.9
           }
         ],
         "days": [
@@ -2068,7 +1661,7 @@
           {
             "date": "2026-12-23",
             "weekday": "Wed",
-            "mm": 16.4,
+            "mm": 14.6,
             "partial": true,
             "sameDay": true
           }
@@ -2077,70 +1670,70 @@
       "hourly": [
         {
           "time": "2026-12-23T18:00",
-          "tempC": 13.4,
+          "tempC": 12.9,
           "rhPct": 91,
-          "dewPointC": 12,
-          "windMs": 7.5,
+          "dewPointC": 11.5,
+          "windMs": 9.6,
           "cloudPct": 100,
-          "precipMm": 0,
-          "precipProbPct": 78
+          "precipMm": 0.6,
+          "precipProbPct": 70
         },
         {
           "time": "2026-12-23T19:00",
-          "tempC": 13.2,
-          "rhPct": 93,
-          "dewPointC": 12.1,
-          "windMs": 6.5,
+          "tempC": 13.5,
+          "rhPct": 90,
+          "dewPointC": 11.9,
+          "windMs": 9.1,
           "cloudPct": 100,
-          "precipMm": 0,
-          "precipProbPct": 78
+          "precipMm": 0.2,
+          "precipProbPct": 70
         },
         {
           "time": "2026-12-23T20:00",
-          "tempC": 13.3,
-          "rhPct": 91,
-          "dewPointC": 11.9,
-          "windMs": 6,
+          "tempC": 13.4,
+          "rhPct": 92,
+          "dewPointC": 12.1,
+          "windMs": 11.5,
           "cloudPct": 100,
-          "precipMm": 0.1,
-          "precipProbPct": 72
+          "precipMm": 1,
+          "precipProbPct": 73
         },
         {
           "time": "2026-12-23T21:00",
-          "tempC": 12.9,
-          "rhPct": 89,
-          "dewPointC": 11.2,
-          "windMs": 7.5,
+          "tempC": 13.7,
+          "rhPct": 90,
+          "dewPointC": 12.1,
+          "windMs": 10.4,
           "cloudPct": 100,
           "precipMm": 0.3,
-          "precipProbPct": 72
+          "precipProbPct": 73
         },
         {
           "time": "2026-12-23T22:00",
-          "tempC": 13,
-          "rhPct": 88,
-          "dewPointC": 11.1,
-          "windMs": 8.3,
+          "tempC": 13.8,
+          "rhPct": 90,
+          "dewPointC": 12.2,
+          "windMs": 9.7,
           "cloudPct": 100,
-          "precipMm": 0.3,
-          "precipProbPct": 72
+          "precipMm": 0,
+          "precipProbPct": 73
         },
         {
           "time": "2026-12-23T23:00",
-          "tempC": 12.2,
-          "rhPct": 97,
-          "dewPointC": 11.7,
-          "windMs": 5.8,
+          "tempC": 13.4,
+          "rhPct": 91,
+          "dewPointC": 12,
+          "windMs": 10.5,
           "cloudPct": 100,
-          "precipMm": 7.8,
-          "precipProbPct": 72
+          "precipMm": 0.1,
+          "precipProbPct": 73
         }
       ]
     },
     {
       "date": "2026-12-24",
       "weekday": "Thu",
-      "leadDays": 5,
+      "leadDays": 4,
       "isTonight": false,
       "sunset": "17:16",
       "predictionId": null,
@@ -2150,33 +1743,38 @@
         {
           "key": "early",
           "label": "heavy",
-          "moisture": 1.126
+          "moisture": 0.886
         },
         {
           "key": "middle",
           "label": "heavy",
-          "moisture": 1.044
+          "moisture": 0.803
         },
         {
           "key": "late",
-          "label": "heavy",
-          "moisture": 0.951
+          "label": "tacky",
+          "moisture": 0.71
         }
       ],
       "comeback": false,
       "confidence": "low",
       "confidenceReasons": [
-        "5 days out",
+        "4 days out",
+        "On the line between two conditions",
         "Near-freezing temperatures"
       ],
-      "summary": "Heavy all night.",
+      "rubberRisk": "low",
+      "rubberRiskFactors": [
+        "Most laps run by late"
+      ],
+      "summary": "Heavy early and through the middle, tacky late.",
       "notes": [
         "Track crews water and work the surface, which can change conditions from what the weather alone suggests.",
         "Near or below freezing: the surface may be frozen or behave unlike a normal race night.",
         "Soil data unavailable for this spot; assumed an average clay content."
       ],
       "rain72h": {
-        "totalMm": 32.1,
+        "totalMm": 18.8,
         "hourly": [
           {
             "time": "2026-12-21T18:00",
@@ -2304,39 +1902,39 @@
           },
           {
             "time": "2026-12-23T01:00",
-            "mm": 0.1
+            "mm": 0
           },
           {
             "time": "2026-12-23T02:00",
-            "mm": 0.3
+            "mm": 0
           },
           {
             "time": "2026-12-23T03:00",
-            "mm": 2.6
+            "mm": 0
           },
           {
             "time": "2026-12-23T04:00",
-            "mm": 7
+            "mm": 0.5
           },
           {
             "time": "2026-12-23T05:00",
-            "mm": 3
+            "mm": 1.3
           },
           {
             "time": "2026-12-23T06:00",
-            "mm": 1.8
+            "mm": 3.1
           },
           {
             "time": "2026-12-23T07:00",
-            "mm": 0.9
+            "mm": 5.2
           },
           {
             "time": "2026-12-23T08:00",
-            "mm": 0.2
+            "mm": 3
           },
           {
             "time": "2026-12-23T09:00",
-            "mm": 0.5
+            "mm": 0.1
           },
           {
             "time": "2026-12-23T10:00",
@@ -2364,23 +1962,23 @@
           },
           {
             "time": "2026-12-23T16:00",
-            "mm": 0
+            "mm": 0.5
           },
           {
             "time": "2026-12-23T17:00",
-            "mm": 0
+            "mm": 0.9
           },
           {
             "time": "2026-12-23T18:00",
-            "mm": 0
+            "mm": 0.6
           },
           {
             "time": "2026-12-23T19:00",
-            "mm": 0
+            "mm": 0.2
           },
           {
             "time": "2026-12-23T20:00",
-            "mm": 0.1
+            "mm": 1
           },
           {
             "time": "2026-12-23T21:00",
@@ -2388,19 +1986,19 @@
           },
           {
             "time": "2026-12-23T22:00",
-            "mm": 0.3
+            "mm": 0
           },
           {
             "time": "2026-12-23T23:00",
-            "mm": 7.8
+            "mm": 0.1
           },
           {
             "time": "2026-12-24T00:00",
-            "mm": 5
+            "mm": 0.3
           },
           {
             "time": "2026-12-24T01:00",
-            "mm": 0.8
+            "mm": 0.5
           },
           {
             "time": "2026-12-24T02:00",
@@ -2408,7 +2006,7 @@
           },
           {
             "time": "2026-12-24T03:00",
-            "mm": 0.8
+            "mm": 0.3
           },
           {
             "time": "2026-12-24T04:00",
@@ -2424,7 +2022,7 @@
           },
           {
             "time": "2026-12-24T07:00",
-            "mm": 0
+            "mm": 0.1
           },
           {
             "time": "2026-12-24T08:00",
@@ -2432,7 +2030,7 @@
           },
           {
             "time": "2026-12-24T09:00",
-            "mm": 0
+            "mm": 0.1
           },
           {
             "time": "2026-12-24T10:00",
@@ -2460,7 +2058,7 @@
           },
           {
             "time": "2026-12-24T16:00",
-            "mm": 0
+            "mm": 0.1
           },
           {
             "time": "2026-12-24T17:00",
@@ -2485,14 +2083,14 @@
           {
             "date": "2026-12-23",
             "weekday": "Wed",
-            "mm": 24.9,
+            "mm": 16.8,
             "partial": false,
             "sameDay": false
           },
           {
             "date": "2026-12-24",
             "weekday": "Thu",
-            "mm": 7.2,
+            "mm": 2,
             "partial": true,
             "sameDay": true
           }
@@ -2501,70 +2099,70 @@
       "hourly": [
         {
           "time": "2026-12-24T18:00",
-          "tempC": -1.4,
+          "tempC": -2.3,
           "rhPct": 63,
-          "dewPointC": -7.5,
-          "windMs": 7.7,
+          "dewPointC": -8.4,
+          "windMs": 8,
           "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 0
+          "precipProbPct": 1
         },
         {
           "time": "2026-12-24T19:00",
-          "tempC": -1.7,
+          "tempC": -2.3,
           "rhPct": 64,
-          "dewPointC": -7.6,
-          "windMs": 7.4,
+          "dewPointC": -8.2,
+          "windMs": 8,
           "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 0
+          "precipProbPct": 1
         },
         {
           "time": "2026-12-24T20:00",
-          "tempC": -1.7,
-          "rhPct": 64,
-          "dewPointC": -7.6,
-          "windMs": 7.4,
+          "tempC": -2.2,
+          "rhPct": 63,
+          "dewPointC": -8.3,
+          "windMs": 7.8,
           "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 0
+          "precipProbPct": 1
         },
         {
           "time": "2026-12-24T21:00",
-          "tempC": -1.5,
+          "tempC": -2.2,
           "rhPct": 64,
-          "dewPointC": -7.4,
-          "windMs": 7.3,
-          "cloudPct": 98,
+          "dewPointC": -8.1,
+          "windMs": 7.9,
+          "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 0
+          "precipProbPct": 1
         },
         {
           "time": "2026-12-24T22:00",
-          "tempC": -1.4,
-          "rhPct": 63,
-          "dewPointC": -7.5,
-          "windMs": 7.4,
-          "cloudPct": 92,
+          "tempC": -2.1,
+          "rhPct": 64,
+          "dewPointC": -8,
+          "windMs": 7.9,
+          "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 0
+          "precipProbPct": 1
         },
         {
           "time": "2026-12-24T23:00",
-          "tempC": -1.4,
-          "rhPct": 60,
-          "dewPointC": -8.1,
-          "windMs": 7.5,
-          "cloudPct": 77,
-          "precipMm": 0,
-          "precipProbPct": 0
+          "tempC": -2.3,
+          "rhPct": 70,
+          "dewPointC": -7,
+          "windMs": 7.9,
+          "cloudPct": 100,
+          "precipMm": 0.1,
+          "precipProbPct": 1
         }
       ]
     },
     {
       "date": "2026-12-25",
       "weekday": "Fri",
-      "leadDays": 6,
+      "leadDays": 5,
       "isTonight": false,
       "sunset": "17:17",
       "predictionId": null,
@@ -2574,32 +2172,37 @@
         {
           "key": "early",
           "label": "heavy",
-          "moisture": 0.915
+          "moisture": 0.777
         },
         {
           "key": "middle",
-          "label": "heavy",
-          "moisture": 0.831
+          "label": "tacky",
+          "moisture": 0.694
         },
         {
           "key": "late",
-          "label": "heavy",
-          "moisture": 0.737
+          "label": "tacky",
+          "moisture": 0.601
         }
       ],
       "comeback": false,
       "confidence": "low",
       "confidenceReasons": [
-        "6 days out",
+        "5 days out",
         "On the line between two conditions"
       ],
-      "summary": "Heavy all night.",
+      "rubberRisk": "low",
+      "rubberRiskFactors": [
+        "Sunny afternoon",
+        "Most laps run by late"
+      ],
+      "summary": "Heavy early, tacky the rest of the night.",
       "notes": [
         "Track crews water and work the surface, which can change conditions from what the weather alone suggests.",
         "Soil data unavailable for this spot; assumed an average clay content."
       ],
       "rain72h": {
-        "totalMm": 32.1,
+        "totalMm": 19,
         "hourly": [
           {
             "time": "2026-12-22T18:00",
@@ -2631,39 +2234,39 @@
           },
           {
             "time": "2026-12-23T01:00",
-            "mm": 0.1
+            "mm": 0
           },
           {
             "time": "2026-12-23T02:00",
-            "mm": 0.3
+            "mm": 0
           },
           {
             "time": "2026-12-23T03:00",
-            "mm": 2.6
+            "mm": 0
           },
           {
             "time": "2026-12-23T04:00",
-            "mm": 7
+            "mm": 0.5
           },
           {
             "time": "2026-12-23T05:00",
-            "mm": 3
+            "mm": 1.3
           },
           {
             "time": "2026-12-23T06:00",
-            "mm": 1.8
+            "mm": 3.1
           },
           {
             "time": "2026-12-23T07:00",
-            "mm": 0.9
+            "mm": 5.2
           },
           {
             "time": "2026-12-23T08:00",
-            "mm": 0.2
+            "mm": 3
           },
           {
             "time": "2026-12-23T09:00",
-            "mm": 0.5
+            "mm": 0.1
           },
           {
             "time": "2026-12-23T10:00",
@@ -2691,23 +2294,23 @@
           },
           {
             "time": "2026-12-23T16:00",
-            "mm": 0
+            "mm": 0.5
           },
           {
             "time": "2026-12-23T17:00",
-            "mm": 0
+            "mm": 0.9
           },
           {
             "time": "2026-12-23T18:00",
-            "mm": 0
+            "mm": 0.6
           },
           {
             "time": "2026-12-23T19:00",
-            "mm": 0
+            "mm": 0.2
           },
           {
             "time": "2026-12-23T20:00",
-            "mm": 0.1
+            "mm": 1
           },
           {
             "time": "2026-12-23T21:00",
@@ -2715,19 +2318,19 @@
           },
           {
             "time": "2026-12-23T22:00",
-            "mm": 0.3
+            "mm": 0
           },
           {
             "time": "2026-12-23T23:00",
-            "mm": 7.8
+            "mm": 0.1
           },
           {
             "time": "2026-12-24T00:00",
-            "mm": 5
+            "mm": 0.3
           },
           {
             "time": "2026-12-24T01:00",
-            "mm": 0.8
+            "mm": 0.5
           },
           {
             "time": "2026-12-24T02:00",
@@ -2735,7 +2338,7 @@
           },
           {
             "time": "2026-12-24T03:00",
-            "mm": 0.8
+            "mm": 0.3
           },
           {
             "time": "2026-12-24T04:00",
@@ -2751,7 +2354,7 @@
           },
           {
             "time": "2026-12-24T07:00",
-            "mm": 0
+            "mm": 0.1
           },
           {
             "time": "2026-12-24T08:00",
@@ -2759,7 +2362,7 @@
           },
           {
             "time": "2026-12-24T09:00",
-            "mm": 0
+            "mm": 0.1
           },
           {
             "time": "2026-12-24T10:00",
@@ -2787,7 +2390,7 @@
           },
           {
             "time": "2026-12-24T16:00",
-            "mm": 0
+            "mm": 0.1
           },
           {
             "time": "2026-12-24T17:00",
@@ -2815,11 +2418,11 @@
           },
           {
             "time": "2026-12-24T23:00",
-            "mm": 0
+            "mm": 0.1
           },
           {
             "time": "2026-12-25T00:00",
-            "mm": 0
+            "mm": 0.1
           },
           {
             "time": "2026-12-25T01:00",
@@ -2901,21 +2504,21 @@
           {
             "date": "2026-12-23",
             "weekday": "Wed",
-            "mm": 24.9,
+            "mm": 16.8,
             "partial": false,
             "sameDay": false
           },
           {
             "date": "2026-12-24",
             "weekday": "Thu",
-            "mm": 7.2,
+            "mm": 2.1,
             "partial": false,
             "sameDay": false
           },
           {
             "date": "2026-12-25",
             "weekday": "Fri",
-            "mm": 0,
+            "mm": 0.1,
             "partial": true,
             "sameDay": true
           }
@@ -2924,63 +2527,490 @@
       "hourly": [
         {
           "time": "2026-12-25T18:00",
-          "tempC": 3.9,
-          "rhPct": 59,
-          "dewPointC": -3.4,
-          "windMs": 8.3,
-          "cloudPct": 35,
+          "tempC": 2.2,
+          "rhPct": 61,
+          "dewPointC": -4.5,
+          "windMs": 7.2,
+          "cloudPct": 34,
           "precipMm": 0,
-          "precipProbPct": 3
+          "precipProbPct": 2
         },
         {
           "time": "2026-12-25T19:00",
-          "tempC": 3.4,
-          "rhPct": 62,
-          "dewPointC": -3.2,
-          "windMs": 8.6,
-          "cloudPct": 35,
+          "tempC": 1.9,
+          "rhPct": 65,
+          "dewPointC": -3.9,
+          "windMs": 7,
+          "cloudPct": 51,
           "precipMm": 0,
-          "precipProbPct": 3
+          "precipProbPct": 2
         },
         {
           "time": "2026-12-25T20:00",
-          "tempC": 3.3,
-          "rhPct": 64,
-          "dewPointC": -2.9,
-          "windMs": 8.8,
-          "cloudPct": 30,
+          "tempC": 1.8,
+          "rhPct": 68,
+          "dewPointC": -3.5,
+          "windMs": 6.9,
+          "cloudPct": 60,
           "precipMm": 0,
-          "precipProbPct": 1
+          "precipProbPct": 0
         },
         {
           "time": "2026-12-25T21:00",
-          "tempC": 3.3,
-          "rhPct": 65,
-          "dewPointC": -2.7,
-          "windMs": 9,
-          "cloudPct": 25,
+          "tempC": 1.7,
+          "rhPct": 69,
+          "dewPointC": -3.3,
+          "windMs": 7.1,
+          "cloudPct": 65,
           "precipMm": 0,
-          "precipProbPct": 1
+          "precipProbPct": 0
         },
         {
           "time": "2026-12-25T22:00",
-          "tempC": 3.4,
-          "rhPct": 66,
-          "dewPointC": -2.4,
-          "windMs": 9.2,
-          "cloudPct": 25,
+          "tempC": 1.8,
+          "rhPct": 70,
+          "dewPointC": -3.1,
+          "windMs": 7.2,
+          "cloudPct": 71,
           "precipMm": 0,
-          "precipProbPct": 1
+          "precipProbPct": 0
         },
         {
           "time": "2026-12-25T23:00",
-          "tempC": 3.5,
-          "rhPct": 66,
-          "dewPointC": -2.3,
-          "windMs": 9.3,
-          "cloudPct": 35,
+          "tempC": 1.9,
+          "rhPct": 70,
+          "dewPointC": -3,
+          "windMs": 7.4,
+          "cloudPct": 81,
           "precipMm": 0,
-          "precipProbPct": 1
+          "precipProbPct": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "weekday": "Sat",
+      "leadDays": 6,
+      "isTonight": false,
+      "sunset": "17:17",
+      "predictionId": null,
+      "rainRisk": false,
+      "rainRiskDetail": null,
+      "periods": [
+        {
+          "key": "early",
+          "label": "tacky",
+          "moisture": 0.664
+        },
+        {
+          "key": "middle",
+          "label": "tacky",
+          "moisture": 0.582
+        },
+        {
+          "key": "late",
+          "label": "slick",
+          "moisture": 0.492
+        }
+      ],
+      "comeback": false,
+      "confidence": "low",
+      "confidenceReasons": [
+        "6 days out",
+        "On the line between two conditions"
+      ],
+      "rubberRisk": "low",
+      "rubberRiskFactors": [
+        "Most laps run by late"
+      ],
+      "summary": "Tacky early and through the middle, slick late.",
+      "notes": [
+        "Track crews water and work the surface, which can change conditions from what the weather alone suggests.",
+        "Soil data unavailable for this spot; assumed an average clay content."
+      ],
+      "rain72h": {
+        "totalMm": 4.5,
+        "hourly": [
+          {
+            "time": "2026-12-23T18:00",
+            "mm": 0.6
+          },
+          {
+            "time": "2026-12-23T19:00",
+            "mm": 0.2
+          },
+          {
+            "time": "2026-12-23T20:00",
+            "mm": 1
+          },
+          {
+            "time": "2026-12-23T21:00",
+            "mm": 0.3
+          },
+          {
+            "time": "2026-12-23T22:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-23T23:00",
+            "mm": 0.1
+          },
+          {
+            "time": "2026-12-24T00:00",
+            "mm": 0.3
+          },
+          {
+            "time": "2026-12-24T01:00",
+            "mm": 0.5
+          },
+          {
+            "time": "2026-12-24T02:00",
+            "mm": 0.5
+          },
+          {
+            "time": "2026-12-24T03:00",
+            "mm": 0.3
+          },
+          {
+            "time": "2026-12-24T04:00",
+            "mm": 0.1
+          },
+          {
+            "time": "2026-12-24T05:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-24T06:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-24T07:00",
+            "mm": 0.1
+          },
+          {
+            "time": "2026-12-24T08:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-24T09:00",
+            "mm": 0.1
+          },
+          {
+            "time": "2026-12-24T10:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-24T11:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-24T12:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-24T13:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-24T14:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-24T15:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-24T16:00",
+            "mm": 0.1
+          },
+          {
+            "time": "2026-12-24T17:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-24T18:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-24T19:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-24T20:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-24T21:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-24T22:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-24T23:00",
+            "mm": 0.1
+          },
+          {
+            "time": "2026-12-25T00:00",
+            "mm": 0.1
+          },
+          {
+            "time": "2026-12-25T01:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-25T02:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-25T03:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-25T04:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-25T05:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-25T06:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-25T07:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-25T08:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-25T09:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-25T10:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-25T11:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-25T12:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-25T13:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-25T14:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-25T15:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-25T16:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-25T17:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-25T18:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-25T19:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-25T20:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-25T21:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-25T22:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-25T23:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-26T00:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-26T01:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-26T02:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-26T03:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-26T04:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-26T05:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-26T06:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-26T07:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-26T08:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-26T09:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-26T10:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-26T11:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-26T12:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-26T13:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-26T14:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-26T15:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-26T16:00",
+            "mm": 0
+          },
+          {
+            "time": "2026-12-26T17:00",
+            "mm": 0.1
+          }
+        ],
+        "days": [
+          {
+            "date": "2026-12-23",
+            "weekday": "Wed",
+            "mm": 2.2,
+            "partial": true,
+            "sameDay": false
+          },
+          {
+            "date": "2026-12-24",
+            "weekday": "Thu",
+            "mm": 2.1,
+            "partial": false,
+            "sameDay": false
+          },
+          {
+            "date": "2026-12-25",
+            "weekday": "Fri",
+            "mm": 0.1,
+            "partial": false,
+            "sameDay": false
+          },
+          {
+            "date": "2026-12-26",
+            "weekday": "Sat",
+            "mm": 0.1,
+            "partial": true,
+            "sameDay": true
+          }
+        ]
+      },
+      "hourly": [
+        {
+          "time": "2026-12-26T18:00",
+          "tempC": 4.6,
+          "rhPct": 80,
+          "dewPointC": 1.5,
+          "windMs": 6.1,
+          "cloudPct": 100,
+          "precipMm": 0.1,
+          "precipProbPct": 8
+        },
+        {
+          "time": "2026-12-26T19:00",
+          "tempC": 3.9,
+          "rhPct": 84,
+          "dewPointC": 1.4,
+          "windMs": 5.9,
+          "cloudPct": 100,
+          "precipMm": 0.1,
+          "precipProbPct": 8
+        },
+        {
+          "time": "2026-12-26T20:00",
+          "tempC": 3.6,
+          "rhPct": 88,
+          "dewPointC": 1.8,
+          "windMs": 5.5,
+          "cloudPct": 100,
+          "precipMm": 0.1,
+          "precipProbPct": 13
+        },
+        {
+          "time": "2026-12-26T21:00",
+          "tempC": 3.6,
+          "rhPct": 93,
+          "dewPointC": 2.6,
+          "windMs": 5.1,
+          "cloudPct": 100,
+          "precipMm": 0.1,
+          "precipProbPct": 13
+        },
+        {
+          "time": "2026-12-26T22:00",
+          "tempC": 3.5,
+          "rhPct": 96,
+          "dewPointC": 2.9,
+          "windMs": 4.5,
+          "cloudPct": 100,
+          "precipMm": 0.1,
+          "precipProbPct": 13
+        },
+        {
+          "time": "2026-12-26T23:00",
+          "tempC": 2.9,
+          "rhPct": 98,
+          "dewPointC": 2.7,
+          "windMs": 4.1,
+          "cloudPct": 100,
+          "precipMm": 0.3,
+          "precipProbPct": 13
         }
       ]
     }

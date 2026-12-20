@@ -49,6 +49,8 @@ are track-local wall-clock strings.
       "comeback": false,
       "confidence": "medium",          // low | medium | high
       "confidenceReasons": ["Tonight's forecast", "Near-freezing temperatures"],
+      "rubberRisk": "medium",          // low | medium | high (Late period); null when rainRisk
+      "rubberRiskFactors": ["Slick by the middle of the night", "Sunny afternoon"],
       "summary": "Tacky early and through the middle, slick late.",
       "notes": ["Track crews water and work the surface, …"],
       "rain72h": {
@@ -65,7 +67,7 @@ are track-local wall-clock strings.
 }
 ```
 
-Labels: `heavy`, `tacky`, `slick`, `dry_slick`.
+Labels: `heavy`, `tacky`, `slick`, `black` (rubbered up). `black` only appears on the late period, when `rubberRisk` is `high`.
 
 Adding fields is safe, because the app ignores unknown keys. Renaming or removing
 a field needs a `payloadVersion` bump and an app update.

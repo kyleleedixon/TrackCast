@@ -80,3 +80,24 @@ final class FormatterTests: XCTestCase {
         XCTAssertEqual(Fmt.shortDate("2026-12-19"), "Dec 19")
     }
 }
+
+final class ConditionLabelTests: XCTestCase {
+    func testFourConditionsInOrder() {
+        XCTAssertEqual(ConditionLabel.allCases.map(\.title), ["Heavy", "Tacky", "Slick", "Black"])
+        XCTAssertEqual(ConditionLabel.allCases.map(\.rawValue), ["heavy", "tacky", "slick", "black"])
+    }
+
+    func testDrySlickIsGone() throws {
+        XCTAssertNil(ConditionLabel(rawValue: "dry_slick"))
+        let label = try JSONDecoder().decode(ConditionLabel.self, from: Data("\"black\"".utf8))
+        XCTAssertEqual(label, .black)
+    }
+
+    func testRubberRiskDecodes() throws {
+        let payload = try APIClient.loadSample()
+        for evening in payload.evenings where !evening.rainRisk {
+            XCTAssertNotNil(evening.rubberRisk)
+            XCTAssertTrue(["low", "medium", "high"].contains(evening.rubberRisk ?? ""))
+        }
+    }
+}

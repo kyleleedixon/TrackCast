@@ -6,7 +6,7 @@
 // Bump MODEL_VERSION whenever you change behaviour, so stored predictions
 // can be told apart.
 
-export const MODEL_VERSION = "rules-1.0.0";
+export const MODEL_VERSION = "rules-1.1.0"; // 1.1: Dry-slick removed, Black + rubber risk added
 
 export const MODEL_CONFIG = {
   /** The evening window, local clock hours. Periods are measured at their midpoints. */
@@ -85,11 +85,48 @@ export const MODEL_CONFIG = {
     probPct: 50,
   },
 
-  /** Rule 7: labels. Moisture at or above each floor. */
+  /** Rule 7: labels from moisture. At or above heavyMin → Heavy, tackyMin → Tacky, below → Slick.
+   *  Black is never a moisture label: it comes only from High rubber risk (below). */
   labels: {
     heavyMin: 0.72,
     tackyMin: 0.5,
-    slickMin: 0.3,
+  },
+
+  /** Rule 7b: rubber ("Black") risk for the Late period. Weather alone can't
+   *  see rubber, so this is a risk flag: points add up, and only High turns a
+   *  Slick late period into Black. Medium shows as a note. */
+  rubber: {
+    middleSlickPoints: 2, // already Slick by the middle period
+    hotDayC: 29, // daytime high at or above (≈ 84 °F)
+    hotPoints: 1,
+    dryDayEt0Mm: 5.5, // the day's total ET0: strong drying
+    dryDayPoints: 1,
+    noRecentRainPoints: 1, // no net rain in the last 72 hours
+    sunnyMaxCloudPct: 30, // average cloud cover 10 AM–6 PM at or below
+    sunnyPoints: 1,
+    lowHumidityPct: 50, // average humidity 6–11 PM at or below
+    lowHumidityPoints: 1,
+    hardMoistureMax: 0.35, // late moisture this low means a hard, dry surface
+    hardPoints: 1,
+    hardClayPct: 30, // clay-rich soil packs harder
+    hardClayPoints: 0.5,
+    lapsPoints: 0.5, // most laps have been run by the late period
+    comebackPoints: -1, // moisture coming back works against rubber
+    tendencyPoints: 2, // × the track's learned rubberTendency (−1…+1)
+    mediumMin: 3.5,
+    highMin: 6,
+  },
+
+  /** Weekly calibration from post-race reports (job arrives in slice 5). */
+  calibration: {
+    /** Rubber tendency: how often each risk level is *expected* to go Black late. */
+    rubberExpected: { low: 0.1, medium: 0.4, high: 0.75 },
+    rubberLearningRate: 0.5,
+    rubberMaxStepPerWeek: 0.15,
+    /** Weighted reports needed before a track's own value moves. */
+    minReports: 5,
+    /** On-site check-in reports count this much more. */
+    onSiteWeight: 1.5,
   },
 
   /** Confidence: start from lead time, then step down for each doubt (at most two steps). */

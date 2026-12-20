@@ -7,7 +7,7 @@ const WORD: Record<ConditionLabel, string> = {
   heavy: "heavy",
   tacky: "tacky",
   slick: "slick",
-  dry_slick: "dry-slick",
+  black: "black (rubbered up)",
 };
 
 function cap(s: string): string {

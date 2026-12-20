@@ -9,7 +9,7 @@ struct AboutView: View {
 
                 section(
                     "What you see",
-                    "For every evening of the coming week, TrackCast calls the track Heavy, Tacky, Slick or Dry-slick for the early (6–7:30), middle (7:30–9) and late (9–11) parts of the night."
+                    "For every evening of the coming week, TrackCast calls the track Heavy, Tacky, Slick or Black for the early (6–7:30), middle (7:30–9) and late (9–11) parts of the night."
                 )
                 section(
                     "Recent rain",
@@ -22,6 +22,10 @@ struct AboutView: View {
                 section(
                     "Laps and the evening",
                     "Racing grinds moisture out, so each period is drier than the last. After sunset, if the air gets close to its dew point and the wind is calm, the surface can take some moisture back. We call that \"may come back.\""
+                )
+                section(
+                    "Black (rubbered up)",
+                    "Late in the night a hard, dry track can rubber up: tire rubber builds on the surface and it turns black. Weather can't see rubber directly, so we show a rubber risk (Low, Medium or High) for the late period, and only call it Black when the risk is High. Each track's tendency is learned from racers' reports."
                 )
                 section(
                     "Rain in the evening",

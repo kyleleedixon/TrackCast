@@ -10,7 +10,7 @@
 //   3. Names each loop from its own `name`, else from the named facility around it.
 //      Never invents a name: unnamed loops go to data/osm/unnamed.csv for review.
 //   4. Merges loops within 400 m (inner/outer ovals at one facility).
-//   5. Looks up state and city from OSM's admin boundaries (Overpass is_in).
+//   5. Looks up state and city with the US Census geocoder (public domain).
 //
 // Data © OpenStreetMap contributors, ODbL 1.0. Everything is imported as
 // status 'unverified', source 'osm', source_ref 'osm:way/<id>'.
@@ -114,8 +114,8 @@ out tags geom;`,
   "raceways.json",
 );
 
-console.log("2/5 Fetching named motorsport facilities…");
-const facilities = await overpass(
+console.log("2/5 Fetching named motorsport facilities (optional)…");
+const facilities = process.env.SKIP_FACILITIES ? [] as OsmEl[] : await overpass(
   `[out:json][timeout:300];
 area["ISO3166-1"="US"][admin_level=2]->.us;
 (
@@ -126,7 +126,10 @@ area["ISO3166-1"="US"][admin_level=2]->.us;
 );
 out tags bb;`,
   "facilities.json",
-);
+).catch((err) => {
+  console.warn(`   Skipped: ${(err as Error).message}. Unnamed loops go to the review file; rerun later to name them.`);
+  return [] as OsmEl[];
+});
 
 interface Candidate {
   osmId: number;
@@ -141,6 +144,7 @@ interface Candidate {
   members: number[];
   state?: string;
   city?: string;
+  county?: string;
 }
 
 const rejected: Record<string, number> = {};
@@ -208,39 +212,46 @@ const named = merged.filter((c) => c.name);
 const unnamed = merged.filter((c) => !c.name);
 console.log(`   ${merged.length} facilities after merging: ${named.length} named, ${unnamed.length} unnamed`);
 
-console.log("4/5 Looking up state and city (Overpass is_in, batches of 40)…");
+console.log("4/5 Looking up state and city (US Census geocoder)…");
+// Census Bureau geocoder: public domain, no key. One call per facility, cached.
 const adminCache = `${OUT}/admin.json`;
-const admin: Record<string, { state?: string; city?: string }> = existsSync(adminCache)
+const admin: Record<string, { state?: string; city?: string; county?: string }> = existsSync(adminCache)
   ? JSON.parse(readFileSync(adminCache, "utf8"))
   : {};
-const todo = merged.filter((c) => !admin[c.osmId]);
-for (let i = 0; i < todo.length; i += 40) {
-  const batch = todo.slice(i, i + 40);
-  // For each point: admin areas containing it, tagged with the point's index.
-  const q = `[out:json][timeout:180];\n` +
-    batch.map((c, j) =>
-      `is_in(${c.lat.toFixed(6)},${c.lon.toFixed(6)})->.a${j};area.a${j}["boundary"="administrative"]["admin_level"~"^(4|6|7|8)$"];convert x ::id=${j},lvl=t["admin_level"],name=t["name"],iso=t["ISO3166-2"];out;`
-    ).join("\n");
-  const res = await overpassRaw(q);
-  for (const el of res) {
-    const c = batch[Number(el.id)];
-    const t = el.tags ?? {};
-    const rec = (admin[c.osmId] ??= {});
-    if (t.lvl === "4" && t.iso?.startsWith("US-")) rec.state = t.iso.slice(3);
-    if (t.lvl === "8" && !rec.city) rec.city = t.name;
-    if (t.lvl === "7" && !rec.city) rec.city = t.name;
+const todo = merged.filter((c) => !admin[c.osmId]?.state);
+let done = 0;
+for (const c of todo) {
+  const url = "https://geocoding.geo.census.gov/geocoder/geographies/coordinates?" + new URLSearchParams({
+    x: c.lon.toFixed(6), y: c.lat.toFixed(6),
+    benchmark: "Public_AR_Current", vintage: "Current_Current", format: "json",
+    layers: "States,Counties,Incorporated Places,Census Designated Places",
+  });
+  try {
+    const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(30_000) });
+    const geo = (await res.json())?.result?.geographies ?? {};
+    const first = (k: string) => geo[k]?.[0];
+    const state = first("States")?.STUSAB;
+    // Consolidated cities come back as "Indianapolis city (balance)".
+    const rawPlace: string | undefined = first("Incorporated Places")?.BASENAME ?? first("Census Designated Places")?.BASENAME;
+    const place = rawPlace?.replace(/(\s+(city|town|village|borough))?\s*\(balance\)$/i, "");
+    const county = first("Counties")?.BASENAME;
+    // Outside a town, the county is more recognizable than a township name.
+    admin[c.osmId] = { state, city: place ?? (county ? `${county} County` : undefined), county };
+  } catch (err) {
+    console.warn(`   geocode failed for way ${c.osmId}: ${(err as Error).message}`);
   }
-  for (const c of batch) admin[c.osmId] ??= {};
-  writeFileSync(adminCache, JSON.stringify(admin));
-  process.stdout.write(`   ${Math.min(i + 40, todo.length)}/${todo.length}\r`);
-  await new Promise((r) => setTimeout(r, 2_000));
+  if (++done % 25 === 0) {
+    writeFileSync(adminCache, JSON.stringify(admin));
+    process.stdout.write(`   ${done}/${todo.length}\r`);
+  }
+  await new Promise((r) => setTimeout(r, 250));
 }
-for (const c of merged) Object.assign(c, admin[c.osmId] ?? {});
+writeFileSync(adminCache, JSON.stringify(admin));
+for (const c of merged) {
+  const a = admin[c.osmId] ?? {};
+  Object.assign(c, a, { city: a.city?.replace(/(\s+(city|town|village|borough))?\s*\(balance\)$/i, "") });
+}
 console.log();
-
-async function overpassRaw(q: string): Promise<OsmEl[]> {
-  return JSON.parse(await overpassFetch(q)).elements;
-}
 
 console.log("5/5 Writing outputs…");
 const csvEsc = (v: unknown) => {

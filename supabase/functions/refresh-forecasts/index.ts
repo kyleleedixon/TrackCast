@@ -30,9 +30,11 @@ const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const db = createClient(Deno.env.get("SUPABASE_URL")!, SERVICE_KEY, { auth: { persistSession: false } });
 
 Deno.serve(async (req) => {
-  // Only the scheduler (or you, with the service-role key) may run this.
+  // Only the scheduler may run this: it sends CRON_SECRET (stored in both the
+  // function secrets and the database vault as 'cron_secret').
   const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
-  if (!token || token !== SERVICE_KEY) return new Response("Forbidden", { status: 403 });
+  const cronSecret = Deno.env.get("CRON_SECRET") ?? "";
+  if (!token || cronSecret.length < 32 || token !== cronSecret) return new Response("Forbidden", { status: 403 });
 
   const started = Date.now();
   const report = { due: 0, refreshed: 0, failed: 0, soil: 0, budgetLeft: 0, stoppedBy: "done" };

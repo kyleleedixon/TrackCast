@@ -6,7 +6,7 @@
 # Repository settings needed (Settings → Secrets and variables → Actions):
 #   Secrets:   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (App Store Connect API key, Admin role),
 #              APPLE_TEAM_ID
-#   Variables: SUPABASE_PROJECT_REF, SUPABASE_PUBLISHABLE_KEY (optional; empty = sample data),
+#   Variables: SUPABASE_PROJECT_REF, SUPABASE_PUBLISHABLE_KEY (optional; override ios/Config/App.xcconfig),
 #              BUNDLE_ID (optional; default com.kyledixon.trackcast)
 #
 # macOS minutes count 10× against private-repo quotas, so builds only run when ios/ changes.
@@ -29,7 +29,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  TC_BUNDLE_ID: ${{ vars.BUNDLE_ID || 'com.kyledixon.trackcast' }}
+  TC_BUNDLE_ID: ${{ vars.BUNDLE_ID || 'com.kyledixon.trackcast' }}  # matches App.xcconfig
   TC_SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
   TC_SUPABASE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
 
@@ -65,15 +65,17 @@ jobs:
 
       - name: Build and run unit tests
         run: |
+          # Repository variables override ios/Config/App.xcconfig only when set.
+          EXTRA=(TC_BUNDLE_ID="$TC_BUNDLE_ID")
+          [ -n "$TC_SUPABASE_PROJECT_REF" ] && EXTRA+=(TC_SUPABASE_PROJECT_REF="$TC_SUPABASE_PROJECT_REF")
+          [ -n "$TC_SUPABASE_KEY" ] && EXTRA+=(TC_SUPABASE_KEY="$TC_SUPABASE_KEY")
           set -o pipefail
           xcodebuild test \
             -project TrackCast.xcodeproj \
             -scheme TrackCast \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             CODE_SIGNING_ALLOWED=NO \
-            TC_BUNDLE_ID="$TC_BUNDLE_ID" \
-            TC_SUPABASE_PROJECT_REF="$TC_SUPABASE_PROJECT_REF" \
-            TC_SUPABASE_KEY="$TC_SUPABASE_KEY" \
+            "${EXTRA[@]}" \
             2>&1 | tee "$RUNNER_TEMP/test.log" | grep -E "error:|warning:|Test Case .* (passed|failed)|Executed|\*\* (TEST|BUILD)" || true
           grep -q "\*\* TEST SUCCEEDED \*\*" "$RUNNER_TEMP/test.log"
 
@@ -122,6 +124,10 @@ jobs:
 
       - name: Archive (cloud-managed signing)
         run: |
+          # Repository variables override ios/Config/App.xcconfig only when set.
+          EXTRA=(TC_BUNDLE_ID="$TC_BUNDLE_ID")
+          [ -n "$TC_SUPABASE_PROJECT_REF" ] && EXTRA+=(TC_SUPABASE_PROJECT_REF="$TC_SUPABASE_PROJECT_REF")
+          [ -n "$TC_SUPABASE_KEY" ] && EXTRA+=(TC_SUPABASE_KEY="$TC_SUPABASE_KEY")
           set -o pipefail
           xcodebuild archive \
             -project TrackCast.xcodeproj \
@@ -135,9 +141,7 @@ jobs:
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
-            TC_BUNDLE_ID="$TC_BUNDLE_ID" \
-            TC_SUPABASE_PROJECT_REF="$TC_SUPABASE_PROJECT_REF" \
-            TC_SUPABASE_KEY="$TC_SUPABASE_KEY" \
+            "${EXTRA[@]}" \
             2>&1 | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|\*\* ARCHIVE" || true
           grep -q "\*\* ARCHIVE SUCCEEDED \*\*" "$RUNNER_TEMP/archive.log"
 

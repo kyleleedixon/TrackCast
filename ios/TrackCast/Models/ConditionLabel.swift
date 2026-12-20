@@ -1,27 +1,38 @@
 import SwiftUI
 
+/// Track conditions, wettest to driest: Heavy, Tacky, Slick, Black (rubbered up).
 enum ConditionLabel: String, Decodable, CaseIterable {
     case heavy
     case tacky
     case slick
-    case drySlick = "dry_slick"
+    case black
 
     var title: String {
         switch self {
         case .heavy: return "Heavy"
         case .tacky: return "Tacky"
         case .slick: return "Slick"
-        case .drySlick: return "Dry-slick"
+        case .black: return "Black"
         }
     }
 
-    /// Heavy = dark brown, Tacky = amber, Slick = gray, Dry-slick = light tan.
+    /// One-line meaning, for report buttons and accessibility.
+    var detail: String {
+        switch self {
+        case .heavy: return "Wet and deep"
+        case .tacky: return "Grippy, the sweet spot"
+        case .slick: return "Dry and losing grip"
+        case .black: return "Rubbered up: hard and dry with tire rubber on top"
+        }
+    }
+
+    /// Heavy #7A4E2C · Tacky #F2A93B · Slick #D9C29A · Black #7E858C
     var color: Color {
         switch self {
         case .heavy: return Theme.heavy
         case .tacky: return Theme.tacky
         case .slick: return Theme.slick
-        case .drySlick: return Theme.drySlick
+        case .black: return Theme.black
         }
     }
 
@@ -29,7 +40,7 @@ enum ConditionLabel: String, Decodable, CaseIterable {
     var onColor: Color {
         switch self {
         case .heavy: return .white
-        case .tacky, .slick, .drySlick: return .black
+        case .tacky, .slick, .black: return .black
         }
     }
 }

@@ -45,7 +45,7 @@ export async function loadCalibration(db: Db, trackId: string, state: string | n
   ];
   const { data } = await db
     .from("calibration")
-    .select("scope, scope_key, drying_mult, moisture_offset")
+    .select("scope, scope_key, drying_mult, moisture_offset, rubber_tendency")
     .in("scope_key", keys.map((k) => k.key));
   for (const k of keys) {
     // deno-lint-ignore no-explicit-any
@@ -54,11 +54,12 @@ export async function loadCalibration(db: Db, trackId: string, state: string | n
       return {
         dryingMult: row.drying_mult,
         moistureOffset: row.moisture_offset,
+        rubberTendency: row.rubber_tendency ?? 0,
         scope: k.scope === "global" ? "global" : `${k.scope}:${k.key}`,
       };
     }
   }
-  return { dryingMult: 1, moistureOffset: 0, scope: "none" };
+  return { dryingMult: 1, moistureOffset: 0, rubberTendency: 0, scope: "none" };
 }
 
 export async function computeAndStore(

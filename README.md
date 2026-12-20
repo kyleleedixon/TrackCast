@@ -2,7 +2,7 @@
 
 Dirt track condition forecasts for every evening of the coming week:
 recent rain at the track, evening weather, and a plain-English Heavy / Tacky /
-Slick / Dry-slick call for the early, middle and late parts of the night.
+Slick / Black call for the early, middle and late parts of the night.
 
 - **Plan and architecture:** [docs/PLAN.md](docs/PLAN.md)
 - **Condition model (tune here):** [supabase/functions/_shared/model/](supabase/functions/_shared/model/README.md)
@@ -36,12 +36,15 @@ npm run typecheck
    (Eldora), then `supabase/seed/osm_tracks.sql` (the OpenStreetMap import).
 5. Deploy the functions:
    `npx supabase functions deploy forecast refresh-forecasts --no-verify-jwt`.
-6. Turn on the scheduler. In the SQL editor, run this with your values, which
-   stay in Supabase's encrypted vault:
+6. Turn on the scheduler. Make a random secret (for example
+   `openssl rand -base64 48 | tr -d '/+=' | cut -c1-64`) and store the same
+   value in two places: the function secret `CRON_SECRET`
+   (`npx supabase secrets set --env-file <file>`), and the database vault:
    ```sql
    select vault.create_secret('https://<ref>.supabase.co', 'project_url');
-   select vault.create_secret('<service-role or secret key>', 'service_role_key');
+   select vault.create_secret('<the random secret>', 'cron_secret');
    ```
+   The job sends only this secret, never your service key.
    The `refresh-forecasts` job then runs every 15 minutes. It fills every
    track's forecast within a few hours and looks up soil as it goes.
 7. Create your admin login: Authentication → Users → **Add user** (email and

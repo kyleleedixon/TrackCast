@@ -52,8 +52,46 @@ struct CallCard: View {
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
             ConfidenceRow(confidence: evening.confidence, reasons: evening.confidenceReasons)
+            if let risk = evening.rubberRisk {
+                RubberRiskRow(risk: risk, factors: evening.rubberRiskFactors ?? [])
+            }
         }
         .card()
+    }
+}
+
+/// "Rubber risk late: Medium": the chance the track goes Black (rubbered up) late.
+struct RubberRiskRow: View {
+    let risk: String
+    let factors: [String]
+
+    private var level: Int {
+        switch risk {
+        case "high": return 3
+        case "medium": return 2
+        default: return 1
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Circle()
+                    .fill(Theme.black)
+                    .frame(width: 12, height: 12)
+                    .overlay(Circle().stroke(Color.white.opacity(0.4), lineWidth: 1))
+                Text("Rubber risk late: \(risk.capitalized)")
+                    .font(.headline)
+                    .foregroundStyle(level >= 2 ? Color.white : Theme.secondaryText)
+            }
+            if level >= 2 && !factors.isEmpty {
+                Text(factors.joined(separator: " · "))
+                    .font(.footnote)
+                    .foregroundStyle(Theme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

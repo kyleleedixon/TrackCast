@@ -79,7 +79,7 @@ create extension if not exists postgis;
 
 create type track_status   as enum ('verified','unverified','pending','closed');
 create type track_source   as enum ('osm','sanction_csv','user_submission','admin');
-create type cond_label     as enum ('heavy','tacky','slick','dry_slick');
+create type cond_label     as enum ('heavy','tacky','slick','black');  -- changed 2026-12-20: Black replaced Dry-slick
 create type forecast_verdict as enum ('spot_on','too_wet','too_dry');
 create type flag_kind      as enum ('wrong_location','closed','duplicate','other');
 create type review_status  as enum ('open','resolved','dismissed');
@@ -243,7 +243,7 @@ For each track and evening, the model computes a **moisture index M** from 0 (bo
 5. **Laps run.** Middle −0.06 and Late −0.12. Racing grinds the moisture out.
 6. **Evening comeback.** After sunset, if the temperature–dew point spread is 3 °C or less and wind is under 3 m/s, add up to +0.08 and set `comeback = true` ("may come back a little after dark").
 7. **Rain during the evening.** If any 6–11 PM hour has 0.5 mm or more of rain, or a 50% or higher chance, set `rain_risk = true`. The app shows a warning instead of a condition call.
-8. **Labels.** M ≥ 0.70 → Heavy, 0.45–0.70 → Tacky, 0.25–0.45 → Slick, < 0.25 → Dry-slick.
+8. **Labels.** M ≥ 0.72 → Heavy, 0.50–0.72 → Tacky, below → Slick. **Black** (rubbered up) only comes from a High rubber risk in the Late period; Medium shows as a note. (Changed 2026-12-20: Dry-slick removed. See the model README.)
 9. **Confidence.** Start with lead time: tonight or tomorrow = high, 2–3 days = medium, 4–6 days = low. Drop one level if M is within 0.05 of a threshold, if precipitation probability is ambiguous (30–50%), or if the rain sources disagree (once MRMS is added).
 10. **Summary.** Template sentences, for example `"{Early}-start, {middle} through the middle, {late} late{, may come back a little after dark}."` Repeated labels are merged ("Tacky all night"). Every summary carries "Watering by the track crew can change this."
 
@@ -251,7 +251,8 @@ Every threshold above is a **starting guess** meant to be tuned against your kno
 
 **Tests** (Deno, `supabase/tests/model/`) use hand-made scenarios:
 
-- Dry week, then a hot windy day → Slick to Dry-slick, no comeback
+- Dry week, then a hot windy day → Slick by the middle, Black late (High rubber risk), no comeback
+- Cool, humid night after rain → Low rubber risk
 - An inch of rain yesterday, then a cool cloudy night → Heavy all night, high confidence
 - Rain forecast at 8 PM → rain_risk, no labels
 - Light rain three days ago, mild day → Tacky to Slick
@@ -263,7 +264,7 @@ Every threshold above is a **starting guess** meant to be tuned against your kno
 
 **Weekly calibration** (`calibrate-weekly`):
 
-- Error per report is the signed label distance, with Heavy = 3 and Dry-slick = 0. A verdict of "too wet" or "too dry" counts the same as 1 step.
+- Error per report is the signed label distance, with Heavy = 3, Tacky = 2, Slick = 1 and Black = 0. Late-period Black reports also train each track's rubber tendency. A verdict of "too wet" or "too dry" counts the same as 1 step.
 - Reports are weighted ×1.5 when the user checked in on site. Reports marked "watered during the night" are excluded.
 - Error is reported minus predicted, so a positive error means the track was wetter than called.
 - A track needs at least 5 weighted reports in the last 8 weeks. Then `moisture_offset += 0.5 × mean_error × 0.2`, where 0.2 is about one label step in index units. The change is capped at ±0.05 per week. The drying multiplier is nudged the same way when the error trends with afternoon ET0.

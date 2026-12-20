@@ -8,23 +8,25 @@ import { MODEL_CONFIG } from "../../functions/_shared/model/config.ts";
 import { calls, COOL_CLOUDY, type DaySpec, input, SUMMER_HOT_WINDY, SUMMER_MILD } from "./scenario.ts";
 
 const SAT = "2026-07-18"; // a Saturday in July
-const ORDER = ["dry_slick", "slick", "tacky", "heavy"];
+const ORDER = ["black", "slick", "tacky", "heavy"]; // driest → wettest
 const rank = (l: string | null) => ORDER.indexOf(l ?? "");
 
 function log(name: string, out: ReturnType<typeof runConditionModel>) {
   console.log(`  ${name}: ${calls(out)} | ${out.confidence} | ${out.summary}`);
 }
 
-test("dry week + hot windy day → dries out through the night", () => {
+test("dry week + hot windy day → slick by the middle, black (rubbered up) late", () => {
   const out = runConditionModel(input(SAT, [SUMMER_HOT_WINDY, SUMMER_HOT_WINDY, SUMMER_HOT_WINDY, SUMMER_HOT_WINDY]));
   log("dry hot windy", out);
   const [e, m, l] = out.periods;
   assert.equal(out.rainRisk, false);
   assert.ok(["tacky", "slick"].includes(e.label!), `early ${e.label}`);
-  assert.ok(["slick", "dry_slick"].includes(m.label!), `middle ${m.label}`);
-  assert.equal(l.label, "dry_slick");
+  assert.equal(m.label, "slick");
+  assert.equal(out.rubberRisk, "high");
+  assert.equal(l.label, "black");
   assert.ok(e.moisture > m.moisture && m.moisture > l.moisture, "should get drier as the night goes on");
   assert.equal(out.comeback, false, "wide dew-point spread and wind: no comeback");
+  assert.match(out.summary, /black \(rubbered up\) late\.$/);
 });
 
 test("an inch of rain yesterday + cool cloudy night → heavy, high confidence", () => {
@@ -126,9 +128,55 @@ test("unknown soil uses the default clay and says so", () => {
   assert.ok(out.notes.some((n) => n.includes("Soil data unavailable")));
 });
 
-test("label thresholds", () => {
+test("label thresholds: moisture alone never says Black", () => {
   assert.equal(labelFor(0.9), "heavy");
   assert.equal(labelFor(0.6), "tacky");
   assert.equal(labelFor(0.35), "slick");
-  assert.equal(labelFor(0.1), "dry_slick");
+  assert.equal(labelFor(0.1), "slick", "what used to be Dry-slick is now Slick");
+});
+
+// ── Rubber (Black) risk ─────────────────────────────────────────────────────
+
+test("rubber risk: hot, dry, windy day after a week without rain → High, late is Black", () => {
+  const out = runConditionModel(input(SAT, [SUMMER_HOT_WINDY, SUMMER_HOT_WINDY, SUMMER_HOT_WINDY, SUMMER_HOT_WINDY]));
+  console.log(`  rubber high: ${out.rubberRiskPoints} pts · ${out.rubberRiskFactors.join(", ")}`);
+  assert.equal(out.rubberRisk, "high");
+  assert.equal(out.periods[2].label, "black");
+  assert.ok(out.notes.some((n) => n.startsWith("Rubber risk late: High")));
+});
+
+test("rubber risk: cool, humid night after rain → Low, no Black", () => {
+  const wet: DaySpec = { ...COOL_CLOUDY, rain: { 10: 5, 11: 6, 12: 4 } };
+  const humid: DaySpec = { ...COOL_CLOUDY, dewC: 11, dewEveningC: 11 };
+  const out = runConditionModel(input(SAT, [COOL_CLOUDY, COOL_CLOUDY, wet, humid]));
+  console.log(`  rubber low: ${out.rubberRiskPoints} pts · ${calls(out)}`);
+  assert.equal(out.rubberRisk, "low");
+  assert.ok(out.periods.every((p) => p.label !== "black"));
+  assert.ok(!out.notes.some((n) => n.startsWith("Rubber risk")));
+});
+
+test("rubber risk: mild dry summer day → Medium shows as a note, late stays Slick", () => {
+  const out = runConditionModel(input(SAT, [SUMMER_MILD, SUMMER_MILD, SUMMER_MILD, SUMMER_MILD]));
+  console.log(`  rubber medium: ${out.rubberRiskPoints} pts · ${calls(out)}`);
+  assert.equal(out.rubberRisk, "medium");
+  assert.equal(out.periods[2].label, "slick");
+  assert.ok(out.notes.some((n) => n.startsWith("Rubber risk late: Medium")));
+});
+
+test("rubber risk: a track that rubbers up often tips Medium to High; one that rarely does stays lower", () => {
+  const days: [DaySpec, DaySpec, DaySpec, DaySpec] = [SUMMER_MILD, SUMMER_MILD, SUMMER_MILD, SUMMER_MILD];
+  const neutral = runConditionModel(input(SAT, days));
+  const rubbery = runConditionModel(input(SAT, days, { calibration: { dryingMult: 1, moistureOffset: 0, rubberTendency: 1, scope: "track" } }));
+  const never = runConditionModel(input(SAT, days, { calibration: { dryingMult: 1, moistureOffset: 0, rubberTendency: -1, scope: "track" } }));
+  assert.equal(neutral.rubberRisk, "medium");
+  assert.equal(rubbery.rubberRisk, "high");
+  assert.equal(rubbery.periods[2].label, "black");
+  assert.equal(never.rubberRisk, "low");
+});
+
+test("rubber risk is not given when rain is forecast for the evening", () => {
+  const stormy: DaySpec = { ...SUMMER_HOT_WINDY, rain: { 20: 3 }, prob: { 20: 70 } };
+  const out = runConditionModel(input(SAT, [SUMMER_HOT_WINDY, SUMMER_HOT_WINDY, SUMMER_HOT_WINDY, stormy]));
+  assert.equal(out.rainRisk, true);
+  assert.equal(out.rubberRisk, null);
 });

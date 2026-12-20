@@ -34,5 +34,8 @@ test("summary templates merge repeated labels", () => {
     conditionSentence("heavy", "tacky", "slick", true),
     "Heavy early, tacky through the middle, slick late, may come back a little after dark.",
   );
-  assert.equal(conditionSentence("slick", "dry_slick", "slick", false), "Slick early, dry-slick through the middle, slick late.");
+  assert.equal(
+    conditionSentence("tacky", "slick", "black", false),
+    "Tacky early, slick through the middle, black (rubbered up) late.",
+  );
 });

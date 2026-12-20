@@ -10,7 +10,8 @@
 //             + comeback(period)         (rule 5: after sunset, narrow dew-point spread)
 //             + calibration offset
 //   rule 6: rain 6–11 PM → rain-risk warning instead of labels
-//   rule 7: M → Heavy / Tacky / Slick / Dry-slick, plus confidence
+//   rule 7: M → Heavy / Tacky / Slick, plus confidence
+//   rule 7b: rubber risk for Late; only High turns a Slick late period Black
 //   rule 8: template sentence (summary.ts)
 
 import { MODEL_CONFIG, MODEL_VERSION } from "./config.ts";
@@ -24,13 +25,14 @@ import type {
   PeriodKey,
   PeriodResult,
   RainRiskDetail,
+  RubberRisk,
 } from "./types.ts";
 import { localHour, localTimeString } from "./time.ts";
 import { conditionSentence, rainRiskSentence, WATERING_NOTE } from "./summary.ts";
 
 const C = MODEL_CONFIG;
 const PERIOD_KEYS: PeriodKey[] = ["early", "middle", "late"];
-const NO_CALIBRATION: Calibration = { dryingMult: 1, moistureOffset: 0, scope: "none" };
+const NO_CALIBRATION: Calibration = { dryingMult: 1, moistureOffset: 0, rubberTendency: 0, scope: "none" };
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -39,8 +41,7 @@ const round = (x: number, places = 3) => Math.round(x * 10 ** places) / 10 ** pl
 export function labelFor(moisture: number): ConditionLabel {
   if (moisture >= C.labels.heavyMin) return "heavy";
   if (moisture >= C.labels.tackyMin) return "tacky";
-  if (moisture >= C.labels.slickMin) return "slick";
-  return "dry_slick";
+  return "slick";
 }
 
 /** Soil factors from clay %: how fast it dries, and how much rain it holds. */
@@ -170,6 +171,62 @@ export function runConditionModel(input: ModelInput): ModelOutput {
 
   const comeback = !rainRisk && periods.some((p) => p.comebackAdded >= C.comeback.flagMin);
 
+  // ── Rule 7b: rubber (Black) risk for the Late period ────────────────────────
+  let rubberRisk: RubberRisk | null = null;
+  let rubberPoints = 0;
+  const rubberFactors: string[] = [];
+  if (!rainRisk) {
+    const R = C.rubber;
+    const add = (points: number, why: string) => {
+      rubberPoints += points;
+      rubberFactors.push(why);
+    };
+    let maxDayTemp = -Infinity;
+    let cloudSum = 0;
+    let cloudHours = 0;
+    let dayEt0 = 0;
+    for (let hr = 0; hr < 24; hr++) {
+      const h = byHour.get(dayStart + hr);
+      if (!h) continue;
+      dayEt0 += Math.max(0, h.et0Mm);
+      if (hr >= 10 && hr < 18) {
+        maxDayTemp = Math.max(maxDayTemp, h.tempC);
+        cloudSum += h.cloudPct;
+        cloudHours++;
+      }
+    }
+    let rhSum = 0;
+    let rhHours = 0;
+    for (let t = E; t <= dayStart + C.evening.endHour; t++) {
+      const h = byHour.get(t);
+      if (h) {
+        rhSum += h.rhPct;
+        rhHours++;
+      }
+    }
+    const [, mid, late] = periods;
+    if (mid.label === "slick") add(R.middleSlickPoints, "Slick by the middle of the night");
+    if (maxDayTemp >= R.hotDayC) add(R.hotPoints, `Hot day (${Math.round((maxDayTemp * 9) / 5 + 32)}°F)`);
+    if (dayEt0 >= R.dryDayEt0Mm) add(R.dryDayPoints, "Strong drying during the day");
+    if (weighted <= 0) add(R.noRecentRainPoints, "No recent rain");
+    if (cloudHours > 0 && cloudSum / cloudHours <= R.sunnyMaxCloudPct) add(R.sunnyPoints, "Sunny afternoon");
+    if (rhHours > 0 && rhSum / rhHours <= R.lowHumidityPct) add(R.lowHumidityPoints, "Low evening humidity");
+    if (late.moisture <= R.hardMoistureMax) add(R.hardPoints, "Hard, dry surface late");
+    if (late.moisture <= R.hardMoistureMax && soil.clayPctUsed >= R.hardClayPct) add(R.hardClayPoints, "Clay-rich soil packs hard");
+    add(R.lapsPoints, "Most laps run by late");
+    if (late.comebackAdded >= C.comeback.flagMin) {
+      rubberPoints += R.comebackPoints;
+      rubberFactors.push("Moisture may come back after dark (lowers the risk)");
+    }
+    const tendency = clamp(cal.rubberTendency ?? 0, -1, 1);
+    if (tendency !== 0) {
+      rubberPoints += tendency * R.tendencyPoints;
+      rubberFactors.push(tendency > 0 ? "This track tends to rubber up" : "This track rarely rubbers up");
+    }
+    rubberRisk = rubberPoints >= R.highMin ? "high" : rubberPoints >= R.mediumMin ? "medium" : "low";
+    if (rubberRisk === "high" && late.label === "slick") late.label = "black";
+  }
+
   // ── Confidence ─────────────────────────────────────────────────────────────
   const reasons: string[] = [];
   let level = input.leadDays <= C.confidence.highMaxLeadDays
@@ -181,7 +238,7 @@ export function runConditionModel(input: ModelInput): ModelOutput {
     input.leadDays === 0 ? "Tonight's forecast" : `${input.leadDays} day${input.leadDays === 1 ? "" : "s"} out`,
   );
   const doubts: string[] = [];
-  const floors = [C.labels.heavyMin, C.labels.tackyMin, C.labels.slickMin];
+  const floors = [C.labels.heavyMin, C.labels.tackyMin];
   if (!rainRisk && periods.some((p) => floors.some((f) => Math.abs(p.moisture - f) < C.confidence.nearThreshold))) {
     doubts.push("On the line between two conditions");
   }
@@ -213,6 +270,10 @@ export function runConditionModel(input: ModelInput): ModelOutput {
   const notes = [WATERING_NOTE];
   if (cold) notes.push("Near or below freezing: the surface may be frozen or behave unlike a normal race night.");
   if (!soil.clayKnown) notes.push("Soil data unavailable for this spot; assumed an average clay content.");
+  if (rubberRisk === "medium") notes.push("Rubber risk late: Medium. The track could go black (rubbered up) late in the night.");
+  if (rubberRisk === "high" && late.label === "black") {
+    notes.push("Rubber risk late: High. Expect the surface to go black (rubbered up) late in the night.");
+  }
 
   return {
     modelVersion: MODEL_VERSION,
@@ -223,6 +284,9 @@ export function runConditionModel(input: ModelInput): ModelOutput {
     comeback,
     confidence,
     confidenceReasons: reasons,
+    rubberRisk,
+    rubberRiskPoints: round(rubberPoints, 2),
+    rubberRiskFactors: rubberFactors,
     summary,
     notes,
     inputs: {

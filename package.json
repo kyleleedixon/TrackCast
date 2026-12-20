@@ -9,10 +9,12 @@
   "scripts": {
     "test": "node --test --test-reporter=spec 'supabase/tests/**/*.test.ts'",
     "preview": "node scripts/dev/forecast-preview.ts",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "supabase": "supabase"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
+    "supabase": "^3.7.0",
     "typescript": "^5.9.3"
   }
 }

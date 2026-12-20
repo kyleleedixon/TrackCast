@@ -2,7 +2,8 @@
 // Plain TypeScript: no enums or other non-erasable syntax, so the same files
 // run in Supabase Edge Functions (Deno) and in Node 24 for tests and scripts.
 
-export type ConditionLabel = "heavy" | "tacky" | "slick" | "dry_slick";
+export type ConditionLabel = "heavy" | "tacky" | "slick" | "black";
+export type RubberRisk = "low" | "medium" | "high";
 export type PeriodKey = "early" | "middle" | "late";
 export type Confidence = "low" | "medium" | "high";
 
@@ -26,6 +27,8 @@ export interface HourlyWeather {
 export interface Calibration {
   dryingMult: number;
   moistureOffset: number;
+  /** −1 (rarely rubbers up) … 0 (neutral) … +1 (rubbers up often). Learned from reports. */
+  rubberTendency?: number;
   /** Where it came from: "track", "state:IA", "soil_class:clay_high", "global" or "none". */
   scope: string;
 }
@@ -86,6 +89,10 @@ export interface ModelOutput {
   comeback: boolean;
   confidence: Confidence;
   confidenceReasons: string[];
+  /** Chance the Late period goes Black (rubbered up); null when there's a rain-risk warning. */
+  rubberRisk: RubberRisk | null;
+  rubberRiskPoints: number;
+  rubberRiskFactors: string[];
   summary: string;
   notes: string[];
   inputs: ModelInputsUsed;

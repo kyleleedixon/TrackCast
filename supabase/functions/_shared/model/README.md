@@ -8,6 +8,7 @@ plumbing:
 | `config.ts` | ★ Every threshold, weight and limit. Tune here. |
 | `conditionModel.ts` | The rules below, as one pure function: weather in, call out. |
 | `summary.ts` | The plain-English sentence templates. |
+| `calibration.ts` | Learning from post-race reports (rubber tendency so far). |
 | `sun.ts` | Sunset from latitude/longitude (NOAA equations). |
 | `time.ts` | Local-time helpers. |
 | `types.ts` | Input and output shapes. |
@@ -23,8 +24,11 @@ soaked. Each index then maps to a label:
 |---|---|
 | ≥ 0.72 | **Heavy** |
 | 0.50 – 0.72 | **Tacky** |
-| 0.30 – 0.50 | **Slick** |
-| < 0.30 | **Dry-slick** |
+| < 0.50 | **Slick** |
+
+The fourth condition, **Black** (rubbered up: hard and dry, with tire rubber
+built up on the surface), never comes from moisture alone. It comes from the
+rubber-risk rule below.
 
 The index is built up like this:
 
@@ -50,13 +54,37 @@ The index is built up like this:
    moisture offset, learned weekly from racers' post-race reports. These are
    1.0 and 0 until there are enough reports.
 
+**Rubber risk (Black), Late period only.** Weather can't see rubber, so this
+is a risk flag. Points add up (all in `config.ts` → `rubber`):
+
+| Factor | Points |
+|---|---|
+| Already Slick by the middle period | 2 |
+| Hot day (high ≥ 29 °C / 84 °F) | 1 |
+| Strong drying (day's ET0 ≥ 5.5 mm) | 1 |
+| No net rain in the last 72 hours | 1 |
+| Sunny afternoon (cloud ≤ 30%) | 1 |
+| Low evening humidity (≤ 50%) | 1 |
+| Hard, dry surface late (moisture ≤ 0.35) | 1 |
+| …plus clay-rich soil (≥ 30% clay) | 0.5 |
+| Most laps run by late | 0.5 |
+| Moisture coming back after dark | −1 |
+| The track's learned **rubber tendency** (−1…+1) × 2 | −2…+2 |
+
+A total of 6 or more is **High**, and the Late period is called **Black**.
+From 3.5 to 6 is **Medium**: the label stays Slick with a "Rubber risk late:
+Medium" note. Below 3.5 is **Low**. The rubber tendency starts neutral (0). The
+weekly calibration (`calibration.ts`) nudges it from post-race reports: tracks
+reported Black more often than predicted drift up, and those that never rubber
+up drift down. It needs 5 or more reports, and one week can move it at most 0.15.
+
 **Rain during the evening wins over everything.** If any hour from 6 to 11 PM
 has 0.5 mm or more of rain, the total is 1 mm or more, or the chance of rain
 is 50% or higher, the app shows a rain-risk warning instead of a call.
 
 **Confidence** starts at high (tonight or tomorrow), medium (2–3 days out) or
 low (4 or more days out). It then drops one step for each doubt, at most two
-steps in all. The doubts are: a period sitting within 0.04 of a label line, a
+steps in all. The doubts are: a period sitting within 0.04 of the Heavy or Tacky line, a
 30–49% chance of rain in the evening, an uncertain chance of rain earlier that
 day, and near-freezing temperatures.
 

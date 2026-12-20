@@ -83,7 +83,7 @@ export function input(
   };
 }
 
-/** "Tacky → Slick → Dry-slick" style string, for readable failures and logs. */
+/** "Tacky → Slick → Black" style string, for readable failures and logs. */
 export function calls(out: { periods: { label: string | null; moisture: number }[] }): string {
   return out.periods.map((p) => `${p.label}(${p.moisture.toFixed(2)})`).join(" → ");
 }

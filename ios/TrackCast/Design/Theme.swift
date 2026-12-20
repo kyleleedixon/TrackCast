@@ -1,21 +1,35 @@
 import SwiftUI
 
 /// Dark, high-contrast palette for reading at the track at night.
+/// Condition colors are the exact brand values; change them only here.
 enum Theme {
-    static let background = Color(red: 0.055, green: 0.055, blue: 0.063)   // #0E0E10
-    static let card = Color(red: 0.11, green: 0.11, blue: 0.125)           // #1C1C20
+    static let background = Color(hex: 0x14110E)
+    static let card = Color(hex: 0x221E1A)
     static let cardBorder = Color.white.opacity(0.08)
     static let secondaryText = Color.white.opacity(0.65)
-    static let accent = Color(red: 0.949, green: 0.663, blue: 0.0)         // amber
+    static let accent = Color(hex: 0xF2A93B)          // same amber as Tacky
 
     // Condition colors
-    static let heavy = Color(red: 0.36, green: 0.22, blue: 0.12)           // dark brown #5C381F
-    static let tacky = Color(red: 0.949, green: 0.663, blue: 0.0)          // amber #F2A900
-    static let slick = Color(red: 0.62, green: 0.62, blue: 0.65)           // gray #9E9EA6
-    static let drySlick = Color(red: 0.87, green: 0.79, blue: 0.64)        // light tan #DEC9A3
+    static let heavy = Color(hex: 0x7A4E2C)           // brown
+    static let tacky = Color(hex: 0xF2A93B)           // amber
+    static let slick = Color(hex: 0xD9C29A)           // tan
+    static let black = Color(hex: 0x7E858C)           // gunmetal gray (not true black, so it shows on the dark background)
 
     static let rain = Color(red: 0.35, green: 0.65, blue: 1.0)
     static let warning = Color(red: 1.0, green: 0.42, blue: 0.32)
+}
+
+extension Color {
+    /// Color from a 0xRRGGBB value.
+    init(hex: UInt32) {
+        self.init(
+            .sRGB,
+            red: Double((hex >> 16) & 0xFF) / 255,
+            green: Double((hex >> 8) & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255,
+            opacity: 1
+        )
+    }
 }
 
 /// A rounded dark card.
