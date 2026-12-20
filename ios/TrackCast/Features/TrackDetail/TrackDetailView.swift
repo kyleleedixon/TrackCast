@@ -98,21 +98,10 @@ struct TrackDetailView: View {
             Text(track.name)
                 .font(.system(size: 34, weight: .heavy))
                 .foregroundStyle(.white)
-            HStack(spacing: 8) {
-                if !track.place.isEmpty {
-                    Text(track.place)
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(Theme.secondaryText)
-                }
-                if track.isUnverified {
-                    Text("Unverified location")
-                        .font(.caption.weight(.bold))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Color.white.opacity(0.12))
-                        .clipShape(Capsule())
-                        .foregroundStyle(Theme.secondaryText)
-                }
+            if !track.place.isEmpty {
+                Text(track.place)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(Theme.secondaryText)
             }
         }
         .padding(.top, 8)
@@ -122,7 +111,7 @@ struct TrackDetailView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Updated \(Fmt.updatedTime(payload.computedAt)) · Weather data by Open-Meteo.com (CC BY 4.0)")
             if payload.track.isUnverified {
-                Text("Track location © OpenStreetMap contributors (ODbL)")
+                Text("Track location © OpenStreetMap contributors (ODbL), not yet confirmed by TrackCast")
             }
             Text("Model \(payload.modelVersion)")
         }

@@ -51,10 +51,30 @@ final class TrackListModel {
     }
 }
 
+/// The tracks in one state, for the grouped list.
+private struct StateGroup: Identifiable {
+    let id: String       // state code, or "?" when unknown
+    let name: String
+    let tracks: [TrackSummary]
+}
+
 struct TrackListView: View {
     @Environment(FavoritesStore.self) private var favorites
     @State private var model = TrackListModel()
     @State private var query = ""
+    /// States the user has opened. All start collapsed.
+    @State private var expandedStates: Set<String> = []
+
+    /// Browsing everything: group by state. Searching or sorting by distance: one flat list.
+    private var groupByState: Bool { query.isEmpty && !model.nearbyOn && !model.isSample }
+
+    private var stateGroups: [StateGroup] {
+        let byState = Dictionary(grouping: model.tracks) { $0.state ?? "?" }
+        return byState.map { code, tracks in
+            StateGroup(id: code, name: tracks.first?.stateName ?? code, tracks: tracks.sorted { $0.name < $1.name })
+        }
+        .sorted { $0.name < $1.name }
+    }
 
     private var favoriteTracks: [TrackSummary] {
         model.tracks.filter { favorites.contains($0.id) }
@@ -82,12 +102,23 @@ struct TrackListView: View {
                     ForEach(favoriteTracks) { track in row(track) }
                 }
             }
-            Section(model.nearbyOn ? "Nearest tracks" : "All tracks") {
-                if model.tracks.isEmpty && !model.isLoading && model.error == nil {
-                    Text(query.isEmpty ? "No tracks yet." : "No tracks match \"\(query)\".")
-                        .foregroundStyle(Theme.secondaryText)
+            if groupByState && !model.tracks.isEmpty {
+                ForEach(stateGroups) { group in
+                    Section {
+                        stateHeader(group)
+                        if expandedStates.contains(group.id) {
+                            ForEach(group.tracks) { track in row(track) }
+                        }
+                    }
                 }
-                ForEach(model.tracks) { track in row(track) }
+            } else {
+                Section(model.nearbyOn ? "Nearest tracks" : (query.isEmpty ? "All tracks" : "Results")) {
+                    if model.tracks.isEmpty && !model.isLoading && model.error == nil {
+                        Text(query.isEmpty ? "No tracks yet." : "No tracks match \"\(query)\".")
+                            .foregroundStyle(Theme.secondaryText)
+                    }
+                    ForEach(model.tracks) { track in row(track) }
+                }
             }
             Section {
                 Text("Tonight's call is the middle of the evening (about 7:30–9 PM). Track locations © OpenStreetMap contributors.")
@@ -123,6 +154,35 @@ struct TrackListView: View {
             if !Task.isCancelled { await model.load(query: query) }
         }
         .refreshable { await model.load(query: query) }
+    }
+
+    private func stateHeader(_ group: StateGroup) -> some View {
+        let open = expandedStates.contains(group.id)
+        return Button {
+            withAnimation(.easeInOut(duration: 0.2)) {
+                if open { expandedStates.remove(group.id) } else { expandedStates.insert(group.id) }
+            }
+        } label: {
+            HStack {
+                Text(group.name)
+                    .font(.headline)
+                    .foregroundStyle(Color.white)
+                Spacer()
+                Text("\(group.tracks.count)")
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(Theme.secondaryText)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(Theme.secondaryText)
+                    .rotationEffect(.degrees(open ? 90 : 0))
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .listRowBackground(Theme.card)
+        .accessibilityLabel("\(group.name), \(group.tracks.count) tracks")
+        .accessibilityValue(open ? "Expanded" : "Collapsed")
+        .accessibilityHint(open ? "Hides these tracks" : "Shows these tracks")
     }
 
     private func row(_ track: TrackSummary) -> some View {
@@ -168,11 +228,6 @@ private struct TrackRow: View {
                 }
                 .font(.subheadline)
                 .foregroundStyle(Theme.secondaryText)
-                if track.isUnverified {
-                    Text("Unverified location")
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(Theme.secondaryText)
-                }
             }
             Spacer(minLength: 8)
             TonightChip(label: track.tonightLabel, rainRisk: track.tonightRainRisk)

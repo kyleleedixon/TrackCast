@@ -11,12 +11,14 @@
 //      Never invents a name: unnamed loops go to data/osm/unnamed.csv for review.
 //   4. Merges loops within 400 m (inner/outer ovals at one facility).
 //   5. Looks up state and city with the US Census geocoder (public domain).
+//      Outside town limits, uses the nearest town from the Census place list.
 //
 // Data © OpenStreetMap contributors, ODbL 1.0. Everything is imported as
 // status 'unverified', source 'osm', source_ref 'osm:way/<id>'.
 // Overpass fair use: a few large queries, run once; results are cached in data/osm/.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { loadPlaces, nearestTown } from "./nearestTown.ts";
 
 // Public Overpass instances, tried in turn (the main one is often overloaded).
 const OVERPASS_SERVERS = [
@@ -247,10 +249,22 @@ for (const c of todo) {
   await new Promise((r) => setTimeout(r, 250));
 }
 writeFileSync(adminCache, JSON.stringify(admin));
+const places = loadPlaces();
+let nearTown = 0;
 for (const c of merged) {
   const a = admin[c.osmId] ?? {};
-  Object.assign(c, a, { city: a.city?.replace(/(\s+(city|town|village|borough))?\s*\(balance\)$/i, "") });
+  let city = a.city?.replace(/(\s+(city|town|village|borough))?\s*\(balance\)$/i, "");
+  // Not inside a town: name it after the nearest one (racers know tracks by town, not county).
+  if (a.state && (!city || / County$/.test(city))) {
+    const town = nearestTown(places, a.state, c.lat, c.lon);
+    if (town) {
+      city = town.name;
+      nearTown++;
+    }
+  }
+  Object.assign(c, a, { city });
 }
+console.log(`   ${nearTown} tracks outside town limits named after the nearest town`);
 console.log();
 
 console.log("5/5 Writing outputs…");

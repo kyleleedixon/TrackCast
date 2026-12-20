@@ -6,6 +6,8 @@ struct TrackSummary: Decodable, Identifiable, Hashable {
     let name: String
     let city: String?
     let state: String?
+    /// Full state name ("Iowa"), for grouping the list.
+    let stateName: String?
     let lat: Double
     let lon: Double
     let status: String
@@ -25,6 +27,7 @@ struct TrackSummary: Decodable, Identifiable, Hashable {
 
     enum CodingKeys: String, CodingKey {
         case id, name, city, state, lat, lon, status
+        case stateName = "state_name"
         case distanceMiles = "distance_miles"
         case tonightLabel = "tonight_label"
         case tonightRainRisk = "tonight_rain_risk"
@@ -41,6 +44,7 @@ extension TrackSummary {
             name: payload.track.name,
             city: payload.track.city,
             state: payload.track.state,
+            stateName: nil,
             lat: payload.track.lat,
             lon: payload.track.lon,
             status: payload.track.status,

@@ -25,3 +25,4 @@ supabase/.env
 
 # OSM raw downloads (regenerate with scripts/osm/import.ts)
 data/osm/*.json
+data/census/
