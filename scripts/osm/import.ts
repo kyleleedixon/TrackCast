@@ -210,6 +210,12 @@ for (const c of loops) {
     else if (host.nameFrom === "facility" && c.nameFrom === "way") { host.name = c.name; host.nameFrom = "way"; }
   } else merged.push(c);
 }
+// Hand corrections (typos in OSM), keyed by way id. See scripts/osm/corrections.json.
+const corrections: Record<string, { name?: string }> = JSON.parse(readFileSync("scripts/osm/corrections.json", "utf8"));
+for (const c of merged) {
+  const fix = corrections[String(c.osmId)];
+  if (fix?.name) c.name = fix.name;
+}
 const named = merged.filter((c) => c.name);
 const unnamed = merged.filter((c) => !c.name);
 console.log(`   ${merged.length} facilities after merging: ${named.length} named, ${unnamed.length} unnamed`);

@@ -21,6 +21,8 @@ export interface HourlyWeather {
   /** Reference evapotranspiration (FAO-56 ET0) for the hour, mm. */
   et0Mm: number;
   shortwaveWm2: number;
+  /** Surface (station) pressure, hPa. Only used for the jetting numbers; null if missing. */
+  pressureHpa?: number | null;
 }
 
 /** Per-track (or regional) correction learned from post-race reports. */

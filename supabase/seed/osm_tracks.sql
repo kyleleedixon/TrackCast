@@ -33,7 +33,7 @@ insert into public.tracks (name, city, state, lat, lon, status, source, source_r
   ('Eldora Speedway', 'New Weston', 'OH', 40.318666, -84.633835, 'unverified', 'osm', 'osm:way/608397609', 'OSM surface: dirt; loop ≈ 0.43 mi'),
   ('311 Motor Speedway', 'Madison', 'NC', 36.348038, -80.035977, 'unverified', 'osm', 'osm:way/920946342', 'OSM surface: dirt; loop ≈ 0.42 mi'),
   ('Outlaw Motor Speedway', 'Oktaha', 'OK', 35.614296, -95.476241, 'unverified', 'osm', 'osm:way/1130790148', 'OSM surface: dirt; loop ≈ 0.42 mi'),
-  ('Voulsia Speedway Park', 'Pierson', 'FL', 29.215764, -81.344298, 'unverified', 'osm', 'osm:way/1112497413', 'OSM surface: dirt; loop ≈ 0.42 mi'),
+  ('Volusia Speedway Park', 'Pierson', 'FL', 29.215764, -81.344298, 'unverified', 'osm', 'osm:way/1112497413', 'OSM surface: dirt; loop ≈ 0.42 mi'),
   ('Nodak Speedway', 'Minot', 'ND', 48.232917, -101.259196, 'unverified', 'osm', 'osm:way/934315882', 'OSM surface: compacted; loop ≈ 0.40 mi'),
   ('The Dirt Track', 'Concord', 'NC', 35.358431, -80.684059, 'unverified', 'osm', 'osm:way/137247484', 'OSM surface: dirt; loop ≈ 0.40 mi'),
   ('I-77 Speedway', 'Richburg', 'SC', 34.754913, -81.065954, 'unverified', 'osm', 'osm:way/862372345', 'OSM surface: dirt; loop ≈ 0.39 mi'),

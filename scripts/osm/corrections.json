@@ -1,0 +1,4 @@
+{
+  "_comment": "Name fixes for OpenStreetMap data, applied on every import. Key: OSM way id. Better still, also fix the name on openstreetmap.org.",
+  "1112497413": { "name": "Volusia Speedway Park", "why": "Misspelled 'Voulsia' in OSM" }
+}

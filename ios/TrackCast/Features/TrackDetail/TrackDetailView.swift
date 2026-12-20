@@ -135,6 +135,7 @@ struct EveningSection: View {
             }
             RainCardView(rain: evening.rain72h, eveningWeekday: evening.weekday)
             HourlyStripView(hours: evening.hourly, sunset: evening.sunset)
+            AirCardView(hours: evening.hourly)
             NotesCard(notes: evening.notes)
         }
     }

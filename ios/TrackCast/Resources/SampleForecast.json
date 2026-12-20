@@ -1,7 +1,7 @@
 {
   "payloadVersion": 1,
   "modelVersion": "rules-1.1.0",
-  "computedAt": "2026-12-20T21:17:26.083Z",
+  "computedAt": "2026-12-20T22:52:24.928Z",
   "track": {
     "id": "00000000-0000-0000-0000-000000000001",
     "name": "Eldora Speedway",
@@ -32,28 +32,28 @@
         {
           "key": "early",
           "label": "tacky",
-          "moisture": 0.635
+          "moisture": 0.63
         },
         {
           "key": "middle",
           "label": "tacky",
-          "moisture": 0.553
+          "moisture": 0.548
         },
         {
           "key": "late",
           "label": "slick",
-          "moisture": 0.462
+          "moisture": 0.456
         }
       ],
       "comeback": false,
-      "confidence": "medium",
+      "confidence": "high",
       "confidenceReasons": [
-        "Tonight's forecast",
-        "On the line between two conditions"
+        "Tonight's forecast"
       ],
       "rubberRisk": "low",
       "rubberRiskFactors": [
         "No recent rain",
+        "Sunny afternoon",
         "Most laps run by late"
       ],
       "summary": "Tacky early and through the middle, slick late.",
@@ -387,63 +387,87 @@
       "hourly": [
         {
           "time": "2026-12-20T18:00",
-          "tempC": 5.3,
-          "rhPct": 82,
-          "dewPointC": 2.5,
-          "windMs": 6.4,
-          "cloudPct": 24,
+          "tempC": 5.4,
+          "rhPct": 68,
+          "dewPointC": 0,
+          "windMs": 7.7,
+          "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 2
+          "precipProbPct": 2,
+          "grains": 28,
+          "densityAltitudeFt": 320,
+          "airDensityPct": 99.1,
+          "pressureInHg": 28.72
         },
         {
           "time": "2026-12-20T19:00",
-          "tempC": 5.1,
-          "rhPct": 81,
-          "dewPointC": 2.1,
-          "windMs": 7.3,
-          "cloudPct": 1,
+          "tempC": 4.8,
+          "rhPct": 73,
+          "dewPointC": 0.4,
+          "windMs": 5.8,
+          "cloudPct": 0,
           "precipMm": 0,
-          "precipProbPct": 2
+          "precipProbPct": 2,
+          "grains": 28,
+          "densityAltitudeFt": 240,
+          "airDensityPct": 99.3,
+          "pressureInHg": 28.73
         },
         {
           "time": "2026-12-20T20:00",
-          "tempC": 4.9,
-          "rhPct": 83,
-          "dewPointC": 2.2,
-          "windMs": 7.9,
-          "cloudPct": 2,
+          "tempC": 4.5,
+          "rhPct": 78,
+          "dewPointC": 1,
+          "windMs": 6.7,
+          "cloudPct": 0,
           "precipMm": 0,
-          "precipProbPct": 2
+          "precipProbPct": 2,
+          "grains": 30,
+          "densityAltitudeFt": 190,
+          "airDensityPct": 99.5,
+          "pressureInHg": 28.75
         },
         {
           "time": "2026-12-20T21:00",
-          "tempC": 4.8,
-          "rhPct": 83,
-          "dewPointC": 2.1,
-          "windMs": 7.6,
+          "tempC": 4.4,
+          "rhPct": 77,
+          "dewPointC": 0.8,
+          "windMs": 7.3,
           "cloudPct": 0,
           "precipMm": 0,
-          "precipProbPct": 1
+          "precipProbPct": 1,
+          "grains": 29,
+          "densityAltitudeFt": 180,
+          "airDensityPct": 99.5,
+          "pressureInHg": 28.74
         },
         {
           "time": "2026-12-20T22:00",
-          "tempC": 4.5,
-          "rhPct": 83,
-          "dewPointC": 1.8,
-          "windMs": 6.9,
-          "cloudPct": 0,
-          "precipMm": 0,
-          "precipProbPct": 1
-        },
-        {
-          "time": "2026-12-20T23:00",
-          "tempC": 4.3,
-          "rhPct": 85,
-          "dewPointC": 2,
+          "tempC": 4.1,
+          "rhPct": 78,
+          "dewPointC": 0.6,
           "windMs": 6.6,
           "cloudPct": 0,
           "precipMm": 0,
-          "precipProbPct": 1
+          "precipProbPct": 1,
+          "grains": 29,
+          "densityAltitudeFt": 140,
+          "airDensityPct": 99.6,
+          "pressureInHg": 28.74
+        },
+        {
+          "time": "2026-12-20T23:00",
+          "tempC": 3.9,
+          "rhPct": 81,
+          "dewPointC": 1,
+          "windMs": 6.3,
+          "cloudPct": 3,
+          "precipMm": 0,
+          "precipProbPct": 1,
+          "grains": 30,
+          "densityAltitudeFt": 80,
+          "airDensityPct": 99.8,
+          "pressureInHg": 28.77
         }
       ]
     },
@@ -460,17 +484,17 @@
         {
           "key": "early",
           "label": "tacky",
-          "moisture": 0.637
+          "moisture": 0.636
         },
         {
           "key": "middle",
           "label": "tacky",
-          "moisture": 0.556
+          "moisture": 0.555
         },
         {
           "key": "late",
           "label": "slick",
-          "moisture": 0.466
+          "moisture": 0.465
         }
       ],
       "comeback": false,
@@ -821,7 +845,11 @@
           "windMs": 2.7,
           "cloudPct": 34,
           "precipMm": 0,
-          "precipProbPct": 2
+          "precipProbPct": 2,
+          "grains": 27,
+          "densityAltitudeFt": -130,
+          "airDensityPct": 100.4,
+          "pressureInHg": 28.95
         },
         {
           "time": "2026-12-21T19:00",
@@ -831,7 +859,11 @@
           "windMs": 3,
           "cloudPct": 41,
           "precipMm": 0,
-          "precipProbPct": 2
+          "precipProbPct": 2,
+          "grains": 28,
+          "densityAltitudeFt": -240,
+          "airDensityPct": 100.7,
+          "pressureInHg": 28.95
         },
         {
           "time": "2026-12-21T20:00",
@@ -841,7 +873,11 @@
           "windMs": 3.1,
           "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 2
+          "precipProbPct": 2,
+          "grains": 28,
+          "densityAltitudeFt": -300,
+          "airDensityPct": 100.9,
+          "pressureInHg": 28.95
         },
         {
           "time": "2026-12-21T21:00",
@@ -851,7 +887,11 @@
           "windMs": 3.3,
           "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 2
+          "precipProbPct": 2,
+          "grains": 28,
+          "densityAltitudeFt": -330,
+          "airDensityPct": 101,
+          "pressureInHg": 28.95
         },
         {
           "time": "2026-12-21T22:00",
@@ -861,7 +901,11 @@
           "windMs": 3.8,
           "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 1
+          "precipProbPct": 1,
+          "grains": 27,
+          "densityAltitudeFt": -340,
+          "airDensityPct": 101,
+          "pressureInHg": 28.94
         },
         {
           "time": "2026-12-21T23:00",
@@ -871,7 +915,11 @@
           "windMs": 5,
           "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 1
+          "precipProbPct": 1,
+          "grains": 27,
+          "densityAltitudeFt": -310,
+          "airDensityPct": 100.9,
+          "pressureInHg": 28.93
         }
       ]
     },
@@ -898,7 +946,7 @@
         {
           "key": "late",
           "label": "slick",
-          "moisture": 0.454
+          "moisture": 0.453
         }
       ],
       "comeback": false,
@@ -1248,7 +1296,11 @@
           "windMs": 6.6,
           "cloudPct": 73,
           "precipMm": 0,
-          "precipProbPct": 2
+          "precipProbPct": 2,
+          "grains": 37,
+          "densityAltitudeFt": 600,
+          "airDensityPct": 98.3,
+          "pressureInHg": 28.85
         },
         {
           "time": "2026-12-22T19:00",
@@ -1258,7 +1310,11 @@
           "windMs": 6.4,
           "cloudPct": 99,
           "precipMm": 0,
-          "precipProbPct": 2
+          "precipProbPct": 2,
+          "grains": 37,
+          "densityAltitudeFt": 510,
+          "airDensityPct": 98.5,
+          "pressureInHg": 28.86
         },
         {
           "time": "2026-12-22T20:00",
@@ -1268,7 +1324,11 @@
           "windMs": 6.4,
           "cloudPct": 45,
           "precipMm": 0,
-          "precipProbPct": 16
+          "precipProbPct": 16,
+          "grains": 36,
+          "densityAltitudeFt": 470,
+          "airDensityPct": 98.6,
+          "pressureInHg": 28.87
         },
         {
           "time": "2026-12-22T21:00",
@@ -1278,7 +1338,11 @@
           "windMs": 5.9,
           "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 16
+          "precipProbPct": 16,
+          "grains": 35,
+          "densityAltitudeFt": 480,
+          "airDensityPct": 98.6,
+          "pressureInHg": 28.86
         },
         {
           "time": "2026-12-22T22:00",
@@ -1288,7 +1352,11 @@
           "windMs": 5.6,
           "cloudPct": 95,
           "precipMm": 0,
-          "precipProbPct": 16
+          "precipProbPct": 16,
+          "grains": 35,
+          "densityAltitudeFt": 440,
+          "airDensityPct": 98.7,
+          "pressureInHg": 28.86
         },
         {
           "time": "2026-12-22T23:00",
@@ -1298,7 +1366,11 @@
           "windMs": 5.9,
           "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 16
+          "precipProbPct": 16,
+          "grains": 34,
+          "densityAltitudeFt": 520,
+          "airDensityPct": 98.5,
+          "pressureInHg": 28.84
         }
       ]
     },
@@ -1319,17 +1391,17 @@
         {
           "key": "early",
           "label": null,
-          "moisture": 0.928
+          "moisture": 0.927
         },
         {
           "key": "middle",
           "label": null,
-          "moisture": 0.848
+          "moisture": 0.847
         },
         {
           "key": "late",
           "label": null,
-          "moisture": 0.758
+          "moisture": 0.757
         }
       ],
       "comeback": false,
@@ -1676,7 +1748,11 @@
           "windMs": 9.6,
           "cloudPct": 100,
           "precipMm": 0.6,
-          "precipProbPct": 70
+          "precipProbPct": 70,
+          "grains": 62,
+          "densityAltitudeFt": 1630,
+          "airDensityPct": 95.3,
+          "pressureInHg": 28.46
         },
         {
           "time": "2026-12-23T19:00",
@@ -1686,7 +1762,11 @@
           "windMs": 9.1,
           "cloudPct": 100,
           "precipMm": 0.2,
-          "precipProbPct": 70
+          "precipProbPct": 70,
+          "grains": 64,
+          "densityAltitudeFt": 1740,
+          "airDensityPct": 95,
+          "pressureInHg": 28.43
         },
         {
           "time": "2026-12-23T20:00",
@@ -1696,7 +1776,11 @@
           "windMs": 11.5,
           "cloudPct": 100,
           "precipMm": 1,
-          "precipProbPct": 73
+          "precipProbPct": 73,
+          "grains": 65,
+          "densityAltitudeFt": 1770,
+          "airDensityPct": 94.9,
+          "pressureInHg": 28.4
         },
         {
           "time": "2026-12-23T21:00",
@@ -1706,7 +1790,11 @@
           "windMs": 10.4,
           "cloudPct": 100,
           "precipMm": 0.3,
-          "precipProbPct": 73
+          "precipProbPct": 73,
+          "grains": 65,
+          "densityAltitudeFt": 1800,
+          "airDensityPct": 94.9,
+          "pressureInHg": 28.41
         },
         {
           "time": "2026-12-23T22:00",
@@ -1716,7 +1804,11 @@
           "windMs": 9.7,
           "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 73
+          "precipProbPct": 73,
+          "grains": 65,
+          "densityAltitudeFt": 1850,
+          "airDensityPct": 94.7,
+          "pressureInHg": 28.37
         },
         {
           "time": "2026-12-23T23:00",
@@ -1726,7 +1818,11 @@
           "windMs": 10.5,
           "cloudPct": 100,
           "precipMm": 0.1,
-          "precipProbPct": 73
+          "precipProbPct": 73,
+          "grains": 65,
+          "densityAltitudeFt": 1820,
+          "airDensityPct": 94.8,
+          "pressureInHg": 28.36
         }
       ]
     },
@@ -2105,7 +2201,11 @@
           "windMs": 8,
           "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 1
+          "precipProbPct": 1,
+          "grains": 15,
+          "densityAltitudeFt": -670,
+          "airDensityPct": 102,
+          "pressureInHg": 28.72
         },
         {
           "time": "2026-12-24T19:00",
@@ -2115,7 +2215,11 @@
           "windMs": 8,
           "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 1
+          "precipProbPct": 1,
+          "grains": 15,
+          "densityAltitudeFt": -710,
+          "airDensityPct": 102.1,
+          "pressureInHg": 28.75
         },
         {
           "time": "2026-12-24T20:00",
@@ -2125,7 +2229,11 @@
           "windMs": 7.8,
           "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 1
+          "precipProbPct": 1,
+          "grains": 15,
+          "densityAltitudeFt": -710,
+          "airDensityPct": 102.1,
+          "pressureInHg": 28.77
         },
         {
           "time": "2026-12-24T21:00",
@@ -2135,7 +2243,11 @@
           "windMs": 7.9,
           "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 1
+          "precipProbPct": 1,
+          "grains": 15,
+          "densityAltitudeFt": -720,
+          "airDensityPct": 102.1,
+          "pressureInHg": 28.77
         },
         {
           "time": "2026-12-24T22:00",
@@ -2145,7 +2257,11 @@
           "windMs": 7.9,
           "cloudPct": 100,
           "precipMm": 0,
-          "precipProbPct": 1
+          "precipProbPct": 1,
+          "grains": 15,
+          "densityAltitudeFt": -700,
+          "airDensityPct": 102.1,
+          "pressureInHg": 28.76
         },
         {
           "time": "2026-12-24T23:00",
@@ -2155,7 +2271,11 @@
           "windMs": 7.9,
           "cloudPct": 100,
           "precipMm": 0.1,
-          "precipProbPct": 1
+          "precipProbPct": 1,
+          "grains": 16,
+          "densityAltitudeFt": -710,
+          "airDensityPct": 102.1,
+          "pressureInHg": 28.75
         }
       ]
     },
@@ -2533,7 +2653,11 @@
           "windMs": 7.2,
           "cloudPct": 34,
           "precipMm": 0,
-          "precipProbPct": 2
+          "precipProbPct": 2,
+          "grains": 20,
+          "densityAltitudeFt": -330,
+          "airDensityPct": 101,
+          "pressureInHg": 28.92
         },
         {
           "time": "2026-12-25T19:00",
@@ -2543,7 +2667,11 @@
           "windMs": 7,
           "cloudPct": 51,
           "precipMm": 0,
-          "precipProbPct": 2
+          "precipProbPct": 2,
+          "grains": 20,
+          "densityAltitudeFt": -390,
+          "airDensityPct": 101.2,
+          "pressureInHg": 28.94
         },
         {
           "time": "2026-12-25T20:00",
@@ -2553,7 +2681,11 @@
           "windMs": 6.9,
           "cloudPct": 60,
           "precipMm": 0,
-          "precipProbPct": 0
+          "precipProbPct": 0,
+          "grains": 21,
+          "densityAltitudeFt": -410,
+          "airDensityPct": 101.2,
+          "pressureInHg": 28.95
         },
         {
           "time": "2026-12-25T21:00",
@@ -2563,7 +2695,11 @@
           "windMs": 7.1,
           "cloudPct": 65,
           "precipMm": 0,
-          "precipProbPct": 0
+          "precipProbPct": 0,
+          "grains": 21,
+          "densityAltitudeFt": -430,
+          "airDensityPct": 101.3,
+          "pressureInHg": 28.96
         },
         {
           "time": "2026-12-25T22:00",
@@ -2573,7 +2709,11 @@
           "windMs": 7.2,
           "cloudPct": 71,
           "precipMm": 0,
-          "precipProbPct": 0
+          "precipProbPct": 0,
+          "grains": 22,
+          "densityAltitudeFt": -420,
+          "airDensityPct": 101.2,
+          "pressureInHg": 28.96
         },
         {
           "time": "2026-12-25T23:00",
@@ -2583,7 +2723,11 @@
           "windMs": 7.4,
           "cloudPct": 81,
           "precipMm": 0,
-          "precipProbPct": 0
+          "precipProbPct": 0,
+          "grains": 22,
+          "densityAltitudeFt": -410,
+          "airDensityPct": 101.2,
+          "pressureInHg": 28.96
         }
       ]
     },
@@ -2960,7 +3104,11 @@
           "windMs": 6.1,
           "cloudPct": 100,
           "precipMm": 0.1,
-          "precipProbPct": 8
+          "precipProbPct": 8,
+          "grains": 31,
+          "densityAltitudeFt": 60,
+          "airDensityPct": 99.8,
+          "pressureInHg": 28.87
         },
         {
           "time": "2026-12-26T19:00",
@@ -2970,7 +3118,11 @@
           "windMs": 5.9,
           "cloudPct": 100,
           "precipMm": 0.1,
-          "precipProbPct": 8
+          "precipProbPct": 8,
+          "grains": 30,
+          "densityAltitudeFt": -20,
+          "airDensityPct": 100.1,
+          "pressureInHg": 28.86
         },
         {
           "time": "2026-12-26T20:00",
@@ -2980,7 +3132,11 @@
           "windMs": 5.5,
           "cloudPct": 100,
           "precipMm": 0.1,
-          "precipProbPct": 13
+          "precipProbPct": 13,
+          "grains": 31,
+          "densityAltitudeFt": -50,
+          "airDensityPct": 100.1,
+          "pressureInHg": 28.86
         },
         {
           "time": "2026-12-26T21:00",
@@ -2990,7 +3146,11 @@
           "windMs": 5.1,
           "cloudPct": 100,
           "precipMm": 0.1,
-          "precipProbPct": 13
+          "precipProbPct": 13,
+          "grains": 33,
+          "densityAltitudeFt": -30,
+          "airDensityPct": 100.1,
+          "pressureInHg": 28.85
         },
         {
           "time": "2026-12-26T22:00",
@@ -3000,7 +3160,11 @@
           "windMs": 4.5,
           "cloudPct": 100,
           "precipMm": 0.1,
-          "precipProbPct": 13
+          "precipProbPct": 13,
+          "grains": 34,
+          "densityAltitudeFt": -40,
+          "airDensityPct": 100.1,
+          "pressureInHg": 28.84
         },
         {
           "time": "2026-12-26T23:00",
@@ -3010,7 +3174,11 @@
           "windMs": 4.1,
           "cloudPct": 100,
           "precipMm": 0.3,
-          "precipProbPct": 13
+          "precipProbPct": 13,
+          "grains": 33,
+          "densityAltitudeFt": -110,
+          "airDensityPct": 100.3,
+          "pressureInHg": 28.84
         }
       ]
     }

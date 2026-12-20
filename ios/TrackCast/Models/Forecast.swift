@@ -132,4 +132,9 @@ struct HourPoint: Decodable, Identifiable {
     let cloudPct: Double
     let precipMm: Double
     let precipProbPct: Double?
+    // Jetting numbers (nil on older payloads or when pressure is missing).
+    let grains: Double?
+    let densityAltitudeFt: Double?
+    let airDensityPct: Double?
+    let pressureInHg: Double?
 }

@@ -3,6 +3,7 @@
 // The payload shape is the contract with the iOS app: see docs/API.md and
 // ios/TrackCast/Models/Forecast.swift. Bump PAYLOAD_VERSION on breaking changes.
 
+import { airMetrics } from "../model/air.ts";
 import { runConditionModel } from "../model/conditionModel.ts";
 import { MODEL_CONFIG, MODEL_VERSION } from "../model/config.ts";
 import { sunsetUtc } from "../model/sun.ts";
@@ -58,6 +59,11 @@ export interface EveningPayload {
     cloudPct: number;
     precipMm: number;
     precipProbPct: number | null;
+    /** Jetting numbers; null when pressure is missing. */
+    grains: number | null;
+    densityAltitudeFt: number | null;
+    airDensityPct: number | null;
+    pressureInHg: number | null;
   }[];
 }
 
@@ -78,6 +84,13 @@ export interface BuiltForecast {
 }
 
 const r = (x: number, p = 2) => Math.round(x * 10 ** p) / 10 ** p;
+
+function jetting(h: HourlyWeather) {
+  if (typeof h.pressureHpa !== "number") {
+    return { grains: null, densityAltitudeFt: null, airDensityPct: null, pressureInHg: null };
+  }
+  return airMetrics(h.tempC, h.dewPointC, h.pressureHpa);
+}
 
 export function buildForecast(args: {
   track: TrackInfo;
@@ -148,6 +161,7 @@ export function buildForecast(args: {
         cloudPct: Math.round(h.cloudPct),
         precipMm: r(h.precipMm),
         precipProbPct: h.precipProbPct,
+        ...jetting(h),
       });
     }
 

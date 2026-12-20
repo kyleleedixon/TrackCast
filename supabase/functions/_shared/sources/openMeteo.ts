@@ -15,7 +15,8 @@ export const OPEN_METEO_HOURLY_VARS = [
   "wind_speed_10m",
   "et0_fao_evapotranspiration",
   "shortwave_radiation",
-] as const; // 9 variables × 10 days = weight 1 call (Open-Meteo counts > 10 vars as extra)
+  "surface_pressure",
+] as const; // 10 variables × 10 days = weight 1 call (Open-Meteo counts > 10 vars as extra)
 
 export interface OpenMeteoResult {
   timezone: string;
@@ -60,6 +61,7 @@ export function parseOpenMeteo(json: any): OpenMeteoResult {
     windMs: num(h.wind_speed_10m, i),
     et0Mm: num(h.et0_fao_evapotranspiration, i),
     shortwaveWm2: num(h.shortwave_radiation, i),
+    pressureHpa: typeof h.surface_pressure?.[i] === "number" ? h.surface_pressure[i] : null,
   }));
   return {
     timezone: json.timezone,
