@@ -423,3 +423,37 @@ Privacy manifest:
 4. A Supabase account. Create a project and give me the project ref. I'll install the Supabase CLI and Deno via Homebrew, then you run `supabase login`.
 5. A bundle ID prefix, e.g. `com.kyledixon`, and later an App Store Connect API key for uploads.
 6. One real track you know well for slice 1, so you can judge the forecast against your own experience.
+
+---
+
+## 9. Product direction (agreed 2026-12-20; keep in mind, not yet built)
+
+**Positioning.** "The dirt weather app": weather and track conditions for dirt tracks.
+
+**Racer reports feed the model.** Live on-site reports and post-race reports both train
+each track's calibration weekly (slice 5). Tonight's forecast is never overwritten by a
+few reports; the crowd's call is shown next to it.
+
+**Gamification (reporters).** Points, badges and a leaderboard.
+- Points come only from *on-site* reports and are scored after the night closes, against
+  the on-site majority within ±30 min (and the post-race consensus), so copying the live
+  card early doesn't pay. Off-site reports are still accepted and shown, but earn nothing
+  and count less in calibration.
+- Badges: tracks visited on-site (5, 10, 25, 50), states, streaks, first report of the night.
+- Leaderboards per track, state and season. Requires a chosen display name (moderated,
+  with a word filter and an admin "rename" action) and an in-app "Delete my data" button.
+
+**Track owner claims.** "I run this track" → admin verifies against the track's public
+contact → verified badge, editable details, official status posts (racing tonight /
+rained out / watered at 4 PM), race nights.
+
+**Track weather stations.** Owner connects Davis WeatherLink, Ambient Weather or Tempest
+through their official APIs; the station's measured rain becomes that track's RainSource.
+
+**Money.** Reporting and the basic forecast stay free (reports are the product's fuel).
+1. Racer "Pro" subscription (~$3–5/mo or $25–30/yr): push alerts, jetting history/log,
+   comparisons, "nights like this one".
+2. Track "Pro" for owners (~$20–50/mo in season): official posts pushed to followers,
+   station hookup, schedules, rainout decision help.
+3. Endemic sponsors (tires, fuel, parts) instead of ad networks.
+Commercial use requires the paid Open-Meteo plan.
