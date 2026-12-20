@@ -17,7 +17,8 @@ struct AirCardView: View {
         if !columns.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 SectionTitle(text: "Air · for jetting")
-                Grid(alignment: .trailing, horizontalSpacing: 12, verticalSpacing: 10) {
+                // Value columns share the card's width equally and center their numbers.
+                Grid(alignment: .center, horizontalSpacing: 8, verticalSpacing: 10) {
                     GridRow {
                         Text("")
                             .gridColumnAlignment(.leading)
@@ -25,6 +26,7 @@ struct AirCardView: View {
                             Text(Fmt.clock(String(hour.time.suffix(5))))
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(Theme.secondaryText)
+                                .frame(maxWidth: .infinity, alignment: .center)
                         }
                     }
                     row("Grains of water") { $0.grains.map { "\(Int($0))" } ?? "—" }
@@ -50,10 +52,14 @@ struct AirCardView: View {
             Text(title)
                 .font(.subheadline)
                 .foregroundStyle(Theme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
             ForEach(columns) { hour in
                 Text(value(hour))
                     .font(.headline.monospacedDigit())
                     .foregroundStyle(Color.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity, alignment: .center)
             }
         }
         .accessibilityElement(children: .combine)
