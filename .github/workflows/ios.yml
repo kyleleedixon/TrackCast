@@ -128,6 +128,7 @@ jobs:
       - name: Archive (cloud-managed signing)
         run: |
           # Repository variables override ios/Config/App.xcconfig only when set.
+          # Signs for distribution directly: a development profile would need a registered iPhone.
           EXTRA=(TC_BUNDLE_ID="$TC_BUNDLE_ID")
           [ -n "$TC_SUPABASE_PROJECT_REF" ] && EXTRA+=(TC_SUPABASE_PROJECT_REF="$TC_SUPABASE_PROJECT_REF")
           [ -n "$TC_SUPABASE_KEY" ] && EXTRA+=(TC_SUPABASE_KEY="$TC_SUPABASE_KEY")
@@ -143,6 +144,7 @@ jobs:
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
+            CODE_SIGN_IDENTITY="Apple Distribution" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             "${EXTRA[@]}" \
             2>&1 | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|\*\* ARCHIVE" || true
