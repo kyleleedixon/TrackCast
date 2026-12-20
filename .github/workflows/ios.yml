@@ -2,6 +2,7 @@
 #
 #  • Push to main touching ios/**  → build + unit tests on a simulator
 #  • Actions tab → "iOS" → Run workflow → build, test, then upload to TestFlight
+#  • Push to main with "[testflight]" in the commit message → same as Run workflow
 #
 # Repository settings needed (Settings → Secrets and variables → Actions):
 #   Secrets:   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (App Store Connect API key, Admin role),
@@ -90,7 +91,9 @@ jobs:
   testflight:
     name: Upload to TestFlight
     needs: build-test
-    if: github.event_name == 'workflow_dispatch' && inputs.testflight
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.testflight) ||
+      (github.event_name == 'push' && contains(github.event.head_commit.message, '[testflight]'))
     runs-on: macos-26
     timeout-minutes: 45
     defaults:
@@ -143,7 +146,11 @@ jobs:
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             "${EXTRA[@]}" \
             2>&1 | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|\*\* ARCHIVE" || true
-          grep -q "\*\* ARCHIVE SUCCEEDED \*\*" "$RUNNER_TEMP/archive.log"
+          if ! grep -q "\*\* ARCHIVE SUCCEEDED \*\*" "$RUNNER_TEMP/archive.log"; then
+            grep -E "error:|error\b|failed|requires a|No profiles|No Account|not found|Provisioning|certificate" "$RUNNER_TEMP/archive.log" \
+              | grep -v "^\s*$" | sort -u | head -15 | while IFS= read -r line; do echo "::error title=Archive::${line:0:900}"; done
+            exit 1
+          fi
 
       - name: Export and upload to App Store Connect
         run: |
@@ -170,8 +177,12 @@ jobs:
             -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            2>&1 | tee "$RUNNER_TEMP/export.log"
-          grep -q "EXPORT SUCCEEDED" "$RUNNER_TEMP/export.log"
+            2>&1 | tee "$RUNNER_TEMP/export.log" || true
+          if ! grep -q "EXPORT SUCCEEDED" "$RUNNER_TEMP/export.log"; then
+            grep -E "error|Error|failed|ITMS-|not found|Provisioning|certificate" "$RUNNER_TEMP/export.log" \
+              | grep -v "^\s*$" | sort -u | head -15 | while IFS= read -r line; do echo "::error title=Export::${line:0:900}"; done
+            exit 1
+          fi
           echo "Uploaded build ${{ github.run_number }}. It appears in TestFlight after Apple finishes processing (usually 5–30 minutes)."
 
       - name: Upload logs
