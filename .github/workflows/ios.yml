@@ -80,7 +80,13 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             "${EXTRA[@]}" \
             2>&1 | tee "$RUNNER_TEMP/test.log" | grep -E "error:|warning:|Test Case .* (passed|failed)|Executed|\*\* (TEST|BUILD)" || true
-          grep -q "\*\* TEST SUCCEEDED \*\*" "$RUNNER_TEMP/test.log"
+          if ! grep -q "\*\* TEST SUCCEEDED \*\*" "$RUNNER_TEMP/test.log"; then
+            # Show compile errors and failed tests on the run page (readable without signing in).
+            grep -E "error:|failed \(|XCTAssert|Test Case .* failed" "$RUNNER_TEMP/test.log" \
+              | sed "s|$GITHUB_WORKSPACE/||" | sort -u | head -20 \
+              | while IFS= read -r line; do echo "::error title=Build/test::${line:0:900}"; done
+            exit 1
+          fi
 
       - name: Upload build log
         if: always()
