@@ -30,42 +30,70 @@ final class LiveReportsModel {
     }
 }
 
-/// "Right now": the last 2 hours of crowd reports, and the report button.
-struct LiveReportsCard: View {
+/// One compact card for everything racers send: the last 2 hours of live
+/// reports, the "How's the track right now?" button, and (after a race night)
+/// a one-line link to rate our forecast.
+struct TrackReportsCard: View {
     let model: LiveReportsModel
     let trackName: String
-    @State private var showSheet = false
+    @State private var showLive = false
+    @State private var rateEvening: EveningCall?
+    @State private var rated: Set<String> = []
+
+    private var eveningToRate: EveningCall? {
+        model.reportEvenings.first { !rated.contains($0.date) && !ReportedEvenings.contains(trackID: model.trackID, date: $0.date) }
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionTitle(text: "Right now · from racers")
+        VStack(alignment: .leading, spacing: 10) {
+            SectionTitle(text: "Track reports")
             Text(model.summary.headline)
-                .font(.headline)
-                .foregroundStyle(Color.white)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(model.summary.total2h > 0 ? Color.white : Theme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
             if model.summary.total2h > 0 {
                 distributionBar
                 details
             }
             Button {
-                showSheet = true
+                showLive = true
             } label: {
                 Label("How's the track right now?", systemImage: "hand.raised.fill")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
+                    .padding(.vertical, 4)
             }
             .buttonStyle(.borderedProminent)
             .tint(Theme.accent)
             .foregroundStyle(Color.black)
             .controlSize(.large)
+            if let evening = eveningToRate {
+                Button {
+                    rateEvening = evening
+                } label: {
+                    HStack {
+                        Text("Raced or watched \(evening.weekday)? Rate our forecast")
+                            .font(.subheadline.weight(.semibold))
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.footnote.weight(.bold))
+                    }
+                    .foregroundStyle(Theme.accent)
+                    .padding(.top, 2)
+                }
+                .buttonStyle(.plain)
+            }
         }
         .card()
-        .sheet(isPresented: $showSheet) {
+        .sheet(isPresented: $showLive) {
             ReportSheet(trackID: model.trackID, trackName: trackName) { summary in
                 if let summary { model.summary = summary } else { Task { await model.load() } }
             }
             .presentationDetents([.large])
+        }
+        .sheet(item: $rateEvening) { evening in
+            PostRaceSheet(trackID: model.trackID, trackName: trackName, evening: evening) {
+                rated.insert(evening.date)
+            }
         }
     }
 
@@ -83,7 +111,7 @@ struct LiveReportsCard: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
         }
-        .frame(height: 12)
+        .frame(height: 10)
         .accessibilityHidden(true)
     }
 

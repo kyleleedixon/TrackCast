@@ -91,11 +91,6 @@ struct TrackDetailView: View {
                     )
                 }
 
-                if !isSample {
-                    PostRaceCard(trackID: model.trackID, trackName: payload.track.name, evenings: live.reportEvenings)
-                    LiveReportsCard(model: live, trackName: payload.track.name)
-                }
-
                 DayTabsView(
                     evenings: model.orderedEvenings,
                     weekendCount: DayOrder.weekendCount(payload.evenings),
@@ -106,7 +101,15 @@ struct TrackDetailView: View {
                 )
 
                 if let evening = model.selectedEvening {
-                    EveningSection(evening: evening)
+                    // The call first; on race night the crowd's reports sit right under it.
+                    EveningCallSection(evening: evening)
+                    if !isSample && evening.isTonight {
+                        TrackReportsCard(model: live, trackName: payload.track.name)
+                    }
+                    EveningDetailsSection(evening: evening)
+                    if !isSample && !evening.isTonight {
+                        TrackReportsCard(model: live, trackName: payload.track.name)
+                    }
                 }
 
                 footer(payload)
@@ -150,7 +153,8 @@ struct TrackDetailView: View {
 }
 
 /// Everything shown for one selected evening.
-struct EveningSection: View {
+/// The condition call (or rain warning) for one evening.
+struct EveningCallSection: View {
     let evening: Evening
 
     var body: some View {
@@ -161,6 +165,16 @@ struct EveningSection: View {
                 ConditionTimelineView(periods: evening.periods)
                 CallCard(evening: evening)
             }
+        }
+    }
+}
+
+/// Weather behind the call: rain, hourly, air for jetting, notes.
+struct EveningDetailsSection: View {
+    let evening: Evening
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
             RainCardView(rain: evening.rain72h, eveningWeekday: evening.weekday)
             HourlyStripView(hours: evening.hourly, sunset: evening.sunset)
             AirCardView(hours: evening.hourly)

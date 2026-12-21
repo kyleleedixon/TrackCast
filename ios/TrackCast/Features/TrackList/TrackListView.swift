@@ -107,6 +107,9 @@ struct TrackListView: View {
                 }
                 .listRowBackground(Theme.card)
             }
+            if query.isEmpty && !model.isSample && !model.tracks.isEmpty {
+                Section { suggestButton }
+            }
             if !model.prompts.isEmpty && query.isEmpty {
                 Section("How was last night?") {
                     ForEach(model.prompts) { prompt in

@@ -16,6 +16,9 @@ struct SuggestTrackView: View {
     @State private var locating = false
     @State private var message: String?
     @State private var candidates: [DuplicateCandidate] = []
+    @State private var searchText = ""
+    @State private var searchResults: [MKMapItem] = []
+    @State private var searching = false
     @State private var doneText: String?
 
     init(prefillName: String = "") {
@@ -78,6 +81,35 @@ struct SuggestTrackView: View {
                     }
                     .font(.subheadline.weight(.semibold))
                 }
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(Theme.secondaryText)
+                    TextField("Search a town, address or track", text: $searchText)
+                        .submitLabel(.search)
+                        .onSubmit { Task { await search() } }
+                    if searching { ProgressView() }
+                }
+                .padding(12)
+                .background(Theme.card)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                if !searchResults.isEmpty {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Array(searchResults.enumerated()), id: \.offset) { _, item in
+                            Button { choose(item) } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(item.name ?? "Result").font(.subheadline.weight(.semibold)).foregroundStyle(Color.white)
+                                    Text(Self.address(of: item)).font(.caption).foregroundStyle(Theme.secondaryText)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.vertical, 8)
+                                .padding(.horizontal, 12)
+                            }
+                            .buttonStyle(.plain)
+                            Divider().background(Theme.cardBorder)
+                        }
+                    }
+                    .background(Theme.card)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
                 MapReader { proxy in
                     Map(position: $camera) {
                         if let pin {
@@ -91,7 +123,9 @@ struct SuggestTrackView: View {
                 }
                 .frame(height: 320)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                Text("Zoom in until you can see the oval, then tap the middle of it.")
+                Text(pin == nil
+                     ? "Search above or zoom in until you can see the oval, then tap the middle of it."
+                     : "Check the pin is on the oval. Tap the map to move it.")
                     .font(.footnote)
                     .foregroundStyle(Theme.secondaryText)
             }
@@ -190,6 +224,45 @@ struct SuggestTrackView: View {
     }
 
     // MARK: Actions
+
+    /// Apple Maps search, biased to the US.
+    private func search() async {
+        let text = searchText.trimmingCharacters(in: .whitespaces)
+        guard !text.isEmpty else { return }
+        searching = true
+        defer { searching = false }
+        let request = MKLocalSearch.Request()
+        request.naturalLanguageQuery = text
+        request.region = MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 39.5, longitude: -96.0),
+                                            span: MKCoordinateSpan(latitudeDelta: 30, longitudeDelta: 60))
+        do {
+            let response = try await MKLocalSearch(request: request).start()
+            searchResults = Array(response.mapItems.prefix(5))
+            if searchResults.isEmpty { message = "No matches. Try a town name." } else { message = nil }
+        } catch {
+            searchResults = []
+            message = "No matches. Try a town name."
+        }
+    }
+
+    /// Jump the map to a search result and drop the pin there to adjust.
+    private func choose(_ item: MKMapItem) {
+        let coordinate = item.placemark.coordinate
+        pin = coordinate
+        if name.trimmingCharacters(in: .whitespaces).isEmpty, item.pointOfInterestCategory != nil, let found = item.name {
+            name = found
+        }
+        searchResults = []
+        searchText = item.name ?? searchText
+        withAnimation {
+            camera = .region(MKCoordinateRegion(center: coordinate, latitudinalMeters: 2000, longitudinalMeters: 2000))
+        }
+    }
+
+    private static func address(of item: MKMapItem) -> String {
+        let p = item.placemark
+        return [p.thoroughfare, p.locality, p.administrativeArea].compactMap { $0 }.joined(separator: ", ")
+    }
 
     private func useMyLocation() async {
         locating = true

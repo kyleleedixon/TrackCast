@@ -1,46 +1,5 @@
 import SwiftUI
 
-/// On the track page: "Raced here Saturday? How did we do?"
-struct PostRaceCard: View {
-    let trackID: String
-    let trackName: String
-    let evenings: [EveningCall]
-    @State private var open: EveningCall?
-    @State private var reported: Set<String> = []
-
-    private var pending: [EveningCall] {
-        evenings.filter { !reported.contains($0.date) && !ReportedEvenings.contains(trackID: trackID, date: $0.date) }
-    }
-
-    var body: some View {
-        if let next = pending.first {
-            VStack(alignment: .leading, spacing: 10) {
-                SectionTitle(text: "After the races")
-                Text("Raced or watched here \(next.weekday)? Tell us how the track really was.")
-                    .font(.headline)
-                    .foregroundStyle(Color.white)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("Your report teaches TrackCast this track's habits.")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.secondaryText)
-                HStack {
-                    ForEach(pending.prefix(2)) { evening in
-                        Button("Rate \(evening.weekday)") { open = evening }
-                            .buttonStyle(.bordered)
-                            .tint(Theme.accent)
-                    }
-                }
-            }
-            .card()
-            .sheet(item: $open) { evening in
-                PostRaceSheet(trackID: trackID, trackName: trackName, evening: evening) {
-                    reported.insert(evening.date)
-                }
-            }
-        }
-    }
-}
-
 /// The post-race report: what each part of the night was like, and how the forecast did.
 struct PostRaceSheet: View {
     let trackID: String
@@ -131,7 +90,7 @@ struct PostRaceSheet: View {
         Toggle(isOn: $watered) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("They watered during the night").font(.headline).foregroundStyle(Color.white)
-                Text("Watering changes everything, so we won't learn from this night.")
+                Text("Your report still counts. We just won't use this night to retune the weather model, since it can't see watering.")
                     .font(.footnote).foregroundStyle(Theme.secondaryText)
             }
         }
