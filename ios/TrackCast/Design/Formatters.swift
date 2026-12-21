@@ -54,6 +54,8 @@ enum Fmt {
         guard parts.count == 3 else { return ymd }
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!
+        // Without a locale the calendar falls back to short names ("Sat"); the app is English.
+        calendar.locale = Locale(identifier: "en_US")
         guard let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else { return ymd }
         return calendar.weekdaySymbols[calendar.component(.weekday, from: date) - 1]
     }
