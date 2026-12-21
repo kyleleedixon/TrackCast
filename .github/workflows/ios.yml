@@ -104,7 +104,9 @@ jobs:
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.testflight) ||
       (github.event_name == 'push' && contains(github.event.head_commit.message, '[testflight]'))
-    runs-on: macos-26
+    # macOS 26 runners are often unavailable; macOS 15 images also carry Xcode 26,
+    # which App Store Connect requires. The first step selects it.
+    runs-on: macos-15
     timeout-minutes: 45
     defaults:
       run:
@@ -115,6 +117,17 @@ jobs:
       TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XC" ]; then
+            echo "::error::No Xcode 26 on this runner. Installed:"
+            ls -d /Applications/Xcode*.app | while read -r x; do echo "::error::$x"; done
+            exit 1
+          fi
+          sudo xcode-select -s "$XC"
+          echo "::notice::Using $XC ($(xcodebuild -version | head -1))"
 
       - name: Check secrets
         run: |
