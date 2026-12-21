@@ -10,6 +10,7 @@ import type { OpenMeteoResult } from "../sources/openMeteo.ts";
 import { applyObservedRain, OpenMeteoPastRain, type RainSource } from "../sources/rain.ts";
 import type { Calibration } from "../model/types.ts";
 import { localClockHoursIn, localDateIn } from "../model/time.ts";
+import { soilClass } from "../model/calibration.ts";
 
 // deno-lint-ignore no-explicit-any
 export type Db = any;
@@ -36,11 +37,12 @@ export function isLive(t: TrackRow): boolean {
   return !t.merged_into && (t.status === "verified" || t.status === "unverified");
 }
 
-/** Track → state → global calibration, first match wins. */
-export async function loadCalibration(db: Db, trackId: string, state: string | null): Promise<Calibration> {
+/** Track → state → soil class → global calibration, first match wins. */
+export async function loadCalibration(db: Db, trackId: string, state: string | null, clayPct: number | null = null): Promise<Calibration> {
   const keys = [
     { scope: "track", key: trackId },
     ...(state ? [{ scope: "state", key: state }] : []),
+    { scope: "soil_class", key: soilClass(clayPct) },
     { scope: "global", key: "all" },
   ];
   const { data } = await db
@@ -92,7 +94,7 @@ export async function computeAndStore(
     timezone: result.timezone,
     hourly,
     now,
-    calibration: await loadCalibration(db, track.id, track.state),
+    calibration: await loadCalibration(db, track.id, track.state, track.clay_override ?? track.clay_pct),
     forecastSource: "open_meteo",
     rainSource: rainSource.name,
     soilSource: track.soil_source,

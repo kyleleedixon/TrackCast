@@ -28,6 +28,11 @@ actor AnonymousAuth {
     private var cached: Session?
     private var inFlight: Task<Session, Error>?
 
+    /// Whether this phone has signed in before (never creates a session).
+    func hasSession() -> Bool {
+        cached != nil || Keychain.load() != nil
+    }
+
     /// A valid access token, signing in or refreshing as needed.
     func accessToken(forceRefresh: Bool = false) async throws -> String {
         let current = cached ?? Keychain.load().flatMap { try? JSONDecoder().decode(Session.self, from: $0) }

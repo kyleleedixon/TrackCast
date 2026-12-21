@@ -92,6 +92,7 @@ struct TrackDetailView: View {
                 }
 
                 if !isSample {
+                    PostRaceCard(trackID: model.trackID, trackName: payload.track.name, evenings: live.reportEvenings)
                     LiveReportsCard(model: live, trackName: payload.track.name)
                 }
 

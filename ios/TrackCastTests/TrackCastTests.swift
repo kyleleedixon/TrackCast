@@ -117,3 +117,15 @@ final class LiveSummaryTests: XCTestCase {
         XCTAssertEqual(summary(1, 2, 2, 0).headline, "5 reports in the last hour: mixed, Tacky and Slick")
     }
 }
+
+final class PostRaceTests: XCTestCase {
+    func testWeekdayName() {
+        XCTAssertEqual(Fmt.weekdayName("2026-12-19"), "Saturday")
+        XCTAssertEqual(Fmt.weekdayName("2026-12-21"), "Monday")
+    }
+
+    func testVerdictsAreSpelledOut() {
+        XCTAssertEqual(ForecastVerdict.allCases.map(\.title), ["Spot on", "Too wet", "Too dry"])
+        XCTAssertEqual(ForecastVerdict.tooWet.detail, "We called it wetter than it was")
+    }
+}

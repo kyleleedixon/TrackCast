@@ -78,6 +78,23 @@ weekly calibration (`calibration.ts`) nudges it from post-race reports: tracks
 reported Black more often than predicted drift up, and those that never rubber
 up drift down. It needs 5 or more reports, and one week can move it at most 0.15.
 
+**Learning from racers (weekly, Mondays).** `calibrate-weekly` lines up every
+report from the last 8 weeks with what was predicted for that period:
+post-race reports (×1.5 if the racer checked in on site, ×1 otherwise) and live
+reports (×1 on site, ×0.5 off site). Each racer gets one voice per night and
+period, and a post-race report beats live ones. Reports 2+ labels away from
+both the rest of the crowd and the forecast are dropped. "Watered during the
+night" reports are not learned from. The error is reported minus predicted on
+the wetness ladder Heavy 3, Tacky 2, Slick 1 (Black counts as Slick here; it
+trains rubber tendency instead). A "too wet" verdict without labels counts as
+−1, "too dry" as +1. With 5+ weighted reports (10+ for a state, soil class or
+the whole country), the moisture offset moves by 0.5 × mean error × 0.2,
+capped at ±0.05 a week and ±0.25 in total. If the errors on strong-drying
+nights differ from mild ones by half a label or more, the drying multiplier
+moves 5%. Each report trains once. Every change is logged in `calibration_log`.
+A track uses its own values once it has them, then its state, its soil class
+(clay under 20%, 20–35%, over 35%), then the national values.
+
 **Rain during the evening wins over everything.** If any hour from 6 to 11 PM
 has 0.5 mm or more of rain, the total is 1 mm or more, or the chance of rain
 is 50% or higher, the app shows a rain-risk warning instead of a call.

@@ -196,6 +196,8 @@ export function buildForecast(args: {
         ...out.inputs,
         rubberRiskPoints: out.rubberRiskPoints,
         rubberRiskFactors: out.rubberRiskFactors,
+        // Per-period drying (mm of ET0), so calibration can tell if errors follow hot, drying days.
+        dryingMm: Object.fromEntries(out.periods.map((p) => [p.key, p.dryingMm])),
         sunsetLocal: clock(sunsetHours), forecastSource: args.forecastSource, rainSource: args.rainSource,
       },
       moisture: Object.fromEntries(out.periods.map((p) => [p.key, p.moisture])),

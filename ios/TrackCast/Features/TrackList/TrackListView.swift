@@ -8,6 +8,8 @@ final class TrackListModel {
     var error: String?
     var isSample = false
     var nearbyOn = false
+    /// "How was last night?" for tracks this phone reported from.
+    var prompts: [ReportPrompt] = []
     var location: (lat: Double, lon: Double)?
 
     private let api = APIClient()
@@ -31,6 +33,12 @@ final class TrackListModel {
         } catch {
             if tracks.isEmpty { self.error = error.localizedDescription }
         }
+    }
+
+    func loadPrompts() async {
+        guard AppConfig.isBackendConfigured else { return }
+        let all = (try? await api.fetchMyReportPrompts()) ?? []
+        prompts = all.filter { !ReportedEvenings.contains(trackID: $0.trackID, date: $0.eveningDate) }
     }
 
     func toggleNearby(query: String) async {
@@ -65,6 +73,7 @@ struct TrackListView: View {
     /// States the user has opened. All start collapsed.
     @State private var expandedStates: Set<String> = []
     @State private var showSuggest = false
+    @State private var openPrompt: ReportPrompt?
 
     /// Browsing everything: group by state. Searching or sorting by distance: one flat list.
     private var groupByState: Bool { query.isEmpty && !model.nearbyOn && !model.isSample }
@@ -97,6 +106,23 @@ struct TrackListView: View {
                         .foregroundStyle(Theme.warning)
                 }
                 .listRowBackground(Theme.card)
+            }
+            if !model.prompts.isEmpty && query.isEmpty {
+                Section("How was last night?") {
+                    ForEach(model.prompts) { prompt in
+                        Button { openPrompt = prompt } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(prompt.name).font(.headline).foregroundStyle(Color.white)
+                                    Text("Rate \(Fmt.weekdayName(prompt.eveningDate))'s forecast").font(.subheadline).foregroundStyle(Theme.accent)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right").foregroundStyle(Theme.secondaryText)
+                            }
+                        }
+                        .listRowBackground(Theme.card)
+                    }
+                }
             }
             if !favoriteTracks.isEmpty && query.isEmpty {
                 Section("Favorites") {
@@ -140,6 +166,12 @@ struct TrackListView: View {
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle("Tracks")
         .searchable(text: $query, prompt: "Track, city or state")
+        .sheet(item: $openPrompt) { prompt in
+            PromptReportLoader(prompt: prompt) {
+                model.prompts.removeAll { $0.id == prompt.id }
+            }
+        }
+        .task { await model.loadPrompts() }
         .sheet(isPresented: $showSuggest) {
             SuggestTrackView(prefillName: model.tracks.isEmpty ? query : "")
         }
@@ -292,5 +324,26 @@ private struct TonightChip: View {
             }
         }
         .frame(minWidth: 72)
+    }
+}
+
+/// Loads what we called for the prompt's evening, then shows the report sheet.
+private struct PromptReportLoader: View {
+    let prompt: ReportPrompt
+    let onSent: () -> Void
+    @State private var call: EveningCall?
+
+    var body: some View {
+        Group {
+            if let call {
+                PostRaceSheet(trackID: prompt.trackID, trackName: prompt.name, evening: call, onSent: onSent)
+            } else {
+                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity).background(Theme.background)
+            }
+        }
+        .task {
+            let evenings = (try? await APIClient().fetchReportableEvenings(trackID: prompt.trackID)) ?? []
+            call = evenings.first { $0.date == prompt.eveningDate } ?? EveningCall(date: prompt.eveningDate, prediction: nil)
+        }
     }
 }

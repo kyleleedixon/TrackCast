@@ -48,6 +48,16 @@ enum Fmt {
         return map[short] ?? short
     }
 
+    /// "2026-12-19" → "Saturday" (calendar date, no time zone shift).
+    static func weekdayName(_ ymd: String) -> String {
+        let parts = ymd.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return ymd }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        guard let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else { return ymd }
+        return calendar.weekdaySymbols[calendar.component(.weekday, from: date) - 1]
+    }
+
     /// ISO-8601 instant → "3:05 PM" in the device's time zone.
     static func updatedTime(_ iso: String) -> String {
         let parser = ISO8601DateFormatter()

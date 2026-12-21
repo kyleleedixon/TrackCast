@@ -39,3 +39,9 @@ verify_jwt = false
 
 [functions.flag-track]
 verify_jwt = false
+
+[functions.post-race-report]
+verify_jwt = false
+
+[functions.calibrate-weekly]
+verify_jwt = false

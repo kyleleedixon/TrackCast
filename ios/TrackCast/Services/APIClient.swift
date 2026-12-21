@@ -125,6 +125,66 @@ struct APIClient {
         }
     }
 
+    // MARK: Post-race reports
+
+    /// Evenings a post-race report can be about right now (newest first), with what we called.
+    func fetchReportableEvenings(trackID: String) async throws -> [EveningCall] {
+        let dates: [[String: String]] = try await publicRPC("report_evenings", body: ["p_track_id": trackID])
+        var calls: [EveningCall] = []
+        for row in dates {
+            guard let date = row["evening_date"] else { continue }
+            let call: [EveningCall.Prediction] = (try? await publicRPC("evening_call", body: ["p_track_id": trackID, "p_evening_date": date])) ?? []
+            calls.append(EveningCall(date: date, prediction: call.first))
+        }
+        return calls
+    }
+
+    /// Tracks this phone sent live reports from last night, without a post-race report yet.
+    func fetchMyReportPrompts() async throws -> [ReportPrompt] {
+        guard await AnonymousAuth.shared.hasSession() else { return [] }
+        guard let base = AppConfig.supabaseURL, let key = AppConfig.supabaseKey else { throw APIError.notConfigured }
+        let token = try await AnonymousAuth.shared.accessToken()
+        var request = URLRequest(url: base.appendingPathComponent("rest/v1/rpc/my_report_prompts"))
+        request.httpMethod = "POST"
+        request.timeoutInterval = 15
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(key, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.httpBody = Data("{}".utf8)
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { return [] }
+        return (try? JSONDecoder().decode([ReportPrompt].self, from: data)) ?? []
+    }
+
+    func sendPostRaceReport(_ report: PostRaceReport) async throws -> Bool {
+        var body: [String: Any] = [
+            "track_id": report.trackID, "evening_date": report.eveningDate,
+            "verdict": report.verdict.rawValue, "watered": report.watered,
+        ]
+        if let early = report.early { body["early"] = early.rawValue }
+        if let middle = report.middle { body["middle"] = middle.rawValue }
+        if let late = report.late { body["late"] = late.rawValue }
+        if !report.comment.isEmpty { body["comment"] = report.comment }
+        let (status, object) = try await callFunction("post-race-report", body: body)
+        guard (200..<300).contains(status) else { throw APIError.message(Self.messageText(object, status: status)) }
+        return (object["on_site"] as? Bool) ?? false
+    }
+
+    /// Calls a public database function with the publishable key.
+    private func publicRPC<T: Decodable>(_ name: String, body: [String: String]) async throws -> T {
+        guard let base = AppConfig.supabaseURL, let key = AppConfig.supabaseKey else { throw APIError.notConfigured }
+        var request = URLRequest(url: base.appendingPathComponent("rest/v1/rpc/\(name)"))
+        request.httpMethod = "POST"
+        request.timeoutInterval = 15
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(key, forHTTPHeaderField: "apikey")
+        if key.hasPrefix("eyJ") { request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization") }
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { throw APIError.badResponse }
+        return try JSONDecoder().decode(T.self, from: data)
+    }
+
     // MARK: Suggestions and flags
 
     func suggestTrack(_ request: TrackSuggestion) async throws -> SuggestionResult {

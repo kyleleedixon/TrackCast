@@ -6,6 +6,8 @@ final class LiveReportsModel {
     let trackID: String
     var summary: LiveSummary = .empty
     var loaded = false
+    /// Evenings open for a post-race report (newest first).
+    var reportEvenings: [EveningCall] = []
 
     private let api = APIClient()
 
@@ -15,10 +17,13 @@ final class LiveReportsModel {
 
     func load() async {
         guard AppConfig.isBackendConfigured else { return }
-        if let fresh = try? await api.fetchLiveSummary(trackID: trackID) {
-            summary = fresh
+        async let fresh = try? api.fetchLiveSummary(trackID: trackID)
+        async let evenings = try? api.fetchReportableEvenings(trackID: trackID)
+        if let s = await fresh {
+            summary = s
             loaded = true
         }
+        reportEvenings = await evenings ?? []
     }
 }
 

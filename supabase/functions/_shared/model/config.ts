@@ -117,16 +117,36 @@ export const MODEL_CONFIG = {
     highMin: 6,
   },
 
-  /** Weekly calibration from post-race reports (job arrives in slice 5). */
+  /** Weekly calibration from racer reports (calibration.ts, calibrate-weekly). */
   calibration: {
+    /** Only reports from the last 8 weeks, and each report trains once. */
+    windowWeeks: 8,
+    /** Weighted reports needed before a scope's values move. */
+    minReports: 5, // a single track
+    minReportsRegional: 10, // state, soil class, global
+    /** How much each kind of report counts. Watered-during-the-night reports count 0. */
+    weights: { postRaceOnSite: 1.5, postRace: 1.0, liveOnSite: 1.0, liveOffSite: 0.5 },
+    /** On-site check-ins count this much more (rubber tendency uses it too). */
+    onSiteWeight: 1.5,
+    /** Moisture offset: += learningRate × mean label error × indexPerLabel, capped per week. */
+    learningRate: 0.5,
+    indexPerLabel: 0.2,
+    maxOffsetStepPerWeek: 0.05,
+    offsetLimit: 0.25,
+    /** Drying multiplier: nudged when errors differ between high- and low-drying nights. */
+    dryingStep: 0.05,
+    dryingTrendMinLabels: 0.5, // difference in mean error between the two groups, in labels
+    dryingTrendMinWeight: 3, // weighted reports needed in each group
+    dryingMin: 0.6,
+    dryingMax: 1.6,
+    /** Outliers: 2+ labels away from both the crowd that night and the forecast. */
+    outlierLabels: 2,
+    /** Soil classes for the regional fallback, by clay %. */
+    soilClassBreaks: { low: 20, high: 35 },
     /** Rubber tendency: how often each risk level is *expected* to go Black late. */
     rubberExpected: { low: 0.1, medium: 0.4, high: 0.75 },
     rubberLearningRate: 0.5,
     rubberMaxStepPerWeek: 0.15,
-    /** Weighted reports needed before a track's own value moves. */
-    minReports: 5,
-    /** On-site check-in reports count this much more. */
-    onSiteWeight: 1.5,
   },
 
   /** Confidence: start from lead time, then step down for each doubt (at most two steps). */
