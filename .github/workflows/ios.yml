@@ -39,7 +39,9 @@ env:
 jobs:
   build-test:
     name: Build & test
-    runs-on: macos-26
+    # Tests don't need the newest SDK, and macOS 15 runners are far easier to get
+    # than macOS 26 ones. Only the TestFlight upload needs Xcode 26 (Apple's rule).
+    runs-on: macos-15
     timeout-minutes: 45
     defaults:
       run:
