@@ -17,8 +17,11 @@ final class LiveReportsModel {
 
     func load() async {
         guard AppConfig.isBackendConfigured else { return }
-        async let fresh = try? api.fetchLiveSummary(trackID: trackID)
-        async let evenings = try? api.fetchReportableEvenings(trackID: trackID)
+        // Copy main-actor state into locals before running the two requests in parallel.
+        let client = api
+        let id = trackID
+        async let fresh = try? client.fetchLiveSummary(trackID: id)
+        async let evenings = try? client.fetchReportableEvenings(trackID: id)
         if let s = await fresh {
             summary = s
             loaded = true
