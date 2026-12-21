@@ -3,6 +3,8 @@
 #  • Push to main touching ios/**  → build + unit tests on a simulator
 #  • Actions tab → "iOS" → Run workflow → build, test, then upload to TestFlight
 #  • Push to main with "[testflight]" in the commit message → same as Run workflow
+#    (only when the push touches ios/** or this file, because of the paths filter below).
+#  • "The job was not acquired by Runner" = GitHub had no free Mac; just run it again.
 #
 # Repository settings needed (Settings → Secrets and variables → Actions):
 #   Secrets:   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (App Store Connect API key, Admin role),
