@@ -71,3 +71,19 @@ Labels: `heavy`, `tacky`, `slick`, `black` (rubbered up). `black` only appears o
 
 Adding fields is safe, because the app ignores unknown keys. Renaming or removing
 a field needs a `payloadVersion` bump and an app update.
+
+## Signed-in endpoints (anonymous users)
+
+The app signs in anonymously (`POST /auth/v1/signup` with `{}`) and sends the
+access token as `Authorization: Bearer …` plus the publishable key as `apikey`.
+
+| Endpoint | Body | Limits |
+|---|---|---|
+| `POST /functions/v1/live-report` | `{ track_id, label, lat?, lon? }` | 1 per track per 15 min; 12/hour. On-site if within 1,000 m (only the distance is stored). |
+| `POST /functions/v1/submit-track` | `{ name, lat, lon, note?, force? }` or `{ confirm_track_id, note? }` | 10 suggestions + flags per day |
+| `POST /functions/v1/flag-track` | `{ track_id, kind, note?, duplicate_of? }` (`kind`: wrong_location, wrong_name, closed, duplicate, not_dirt, other) | same daily limit; one open flag per kind per track |
+| `POST /rest/v1/rpc/live_summary` | `{ p_track_id }` | public; counts only |
+
+`submit-track` replies `possible_duplicates` (with candidates) unless `force` is
+set, `exists`, or `created`/`confirmed` with the number of racers backing it.
+New tracks are `pending` and hidden until an admin approves them.

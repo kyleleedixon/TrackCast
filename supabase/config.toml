@@ -33,3 +33,9 @@ verify_jwt = false
 
 [functions.live-report]
 verify_jwt = false
+
+[functions.submit-track]
+verify_jwt = false
+
+[functions.flag-track]
+verify_jwt = false

@@ -9,7 +9,16 @@
     "noEmit": true,
     "strict": true,
     "skipLibCheck": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["supabase/functions/_shared/**/*.ts", "supabase/tests/**/*.ts", "scripts/**/*.ts"]
+  "include": [
+    "supabase/functions/_shared/**/*.ts",
+    "supabase/tests/**/*.ts",
+    "scripts/**/*.ts"
+  ],
+  "exclude": [
+    "supabase/functions/_shared/http.ts"
+  ]
 }

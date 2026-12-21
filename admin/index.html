@@ -47,6 +47,8 @@
   <h1>TrackCast Admin</h1>
   <nav id="nav" class="hidden">
     <button data-tab="tracks" class="on">Tracks</button>
+    <button data-tab="pending">Pending <span id="nPending" class="dim"></span></button>
+    <button data-tab="flags">Flags <span id="nFlags" class="dim"></span></button>
     <button data-tab="import">Import CSV</button>
   </nav>
   <span class="who" id="who"></span>
@@ -83,6 +85,25 @@
         <tbody id="rows"></tbody></table></div>
       <div id="editor" class="card hidden"></div>
     </div>
+  </section>
+
+  <!-- Pending: racer suggestions and unnamed OSM ovals -->
+  <section id="tab-pending" class="hidden">
+    <div class="row" style="margin-bottom:14px">
+      <select id="pShow"><option value="racers">Suggested by racers</option><option value="osm">Unnamed OSM ovals</option><option value="all">All pending</option></select>
+      <button class="btn ghost" id="pRefresh">Refresh</button>
+      <span class="dim small" id="pCount"></span>
+    </div>
+    <p class="dim small" style="margin-top:0">Pending tracks are hidden from the app. Check the pin on satellite view, fix the
+      name and town, then <b>Approve</b> (it goes live as verified and gets forecasts), <b>Merge</b> it into the existing
+      track it duplicates, or <b>Reject</b> (deletes it). Unnamed ovals need a real name before approval. Never guess one.</p>
+    <div id="pendingList"></div>
+  </section>
+
+  <!-- Flags -->
+  <section id="tab-flags" class="hidden">
+    <div class="row" style="margin-bottom:14px"><button class="btn ghost" id="fRefresh">Refresh</button><span class="dim small" id="fCount"></span></div>
+    <div id="flagList"></div>
   </section>
 
   <!-- Import -->
@@ -137,6 +158,7 @@ async function start() {
   $("logout").onclick = async (e) => { e.preventDefault(); await db.auth.signOut(); location.reload(); };
   showTab("tracks");
   loadTracks();
+  loadCounts();
 }
 
 $("loginBtn").onclick = async () => {
@@ -150,7 +172,9 @@ $("loginBtn").onclick = async () => {
 
 function showTab(name) {
   for (const b of document.querySelectorAll("#nav button")) b.classList.toggle("on", b.dataset.tab === name);
-  for (const t of ["tracks", "import"]) $("tab-" + t).classList.toggle("hidden", t !== name);
+  for (const t of ["tracks", "pending", "flags", "import"]) $("tab-" + t).classList.toggle("hidden", t !== name);
+  if (name === "pending") loadPending();
+  if (name === "flags") loadFlags();
 }
 for (const b of document.querySelectorAll("#nav button")) b.onclick = () => showTab(b.dataset.tab);
 
@@ -271,6 +295,151 @@ async function merge(keepId) {
   msg("editMsg", "Merged.", true);
   await loadTracks(); edit(keepId);
 }
+
+// ── Pending ───────────────────────────────────────────────────────────────────
+const PLACEHOLDER = "[Unnamed OSM oval]";
+const satLink = (lat, lon) => `https://www.google.com/maps/@?api=1&map_action=map&center=${lat},${lon}&zoom=17&basemap=satellite`;
+const osmLink = (lat, lon) => `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`;
+
+async function loadCounts() {
+  const [p, f] = await Promise.all([
+    db.from("admin_pending_tracks").select("id", { count: "exact", head: true }).eq("source", "user_submission"),
+    db.from("admin_open_flags").select("track_id", { count: "exact", head: true }),
+  ]);
+  $("nPending").textContent = p.count ? `(${p.count})` : "";
+  $("nFlags").textContent = f.count ? `(${f.count})` : "";
+}
+
+async function loadPending() {
+  let q = db.from("admin_pending_tracks").select("*").order("backers", { ascending: false }).order("created_at", { ascending: true }).limit(300);
+  const show = $("pShow").value;
+  if (show === "racers") q = q.neq("source", "osm");
+  if (show === "osm") q = q.eq("source", "osm");
+  const { data, error } = await q;
+  if (error) { $("pendingList").innerHTML = `<div class="msg err">${esc(error.message)}</div>`; return; }
+  $("pCount").textContent = `${data.length} pending`;
+  $("pendingList").innerHTML = data.length ? data.map((t) => `
+    <div class="card" style="margin-bottom:12px" data-pid="${t.id}">
+      <div class="row" style="justify-content:space-between">
+        <b>${t.name === PLACEHOLDER ? '<span class="dim">Unnamed oval</span>' : esc(t.name)}</b>
+        <span class="dim small">${t.source === "osm" ? esc(t.source_ref) : `${t.backers} racer${t.backers === 1 ? "" : "s"} asked · first ${new Date(t.first_suggested_at ?? t.created_at).toLocaleDateString()}`}</span>
+      </div>
+      ${t.notes ? `<div class="small" style="margin:6px 0">“${esc(t.notes)}”</div>` : ""}
+      <div class="row">
+        <label class="f" style="flex:2">Name <input class="p_name" value="${t.name === PLACEHOLDER ? "" : esc(t.name)}" placeholder="Real track name"></label>
+        <label class="f" style="flex:1">Town <input class="p_city" value="${esc(t.city)}"></label>
+        <label class="f" style="width:70px">State <input class="p_state" maxlength="2" value="${esc(t.state)}"></label>
+      </div>
+      <div class="small"><a href="${satLink(t.lat, t.lon)}" target="_blank" rel="noopener">Satellite view</a> ·
+        <a href="${osmLink(t.lat, t.lon)}" target="_blank" rel="noopener">OpenStreetMap</a> ·
+        ${t.lat.toFixed(5)}, ${t.lon.toFixed(5)} ${t.surface_notes ? "· " + esc(t.surface_notes) : ""}</div>
+      <div class="small dim p_near" style="margin-top:6px">Checking for nearby tracks…</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn green p_approve">Approve</button>
+        <button class="btn red p_reject">Reject</button>
+      </div>
+      <div class="p_msg"></div>
+    </div>`).join("") : '<div class="dim">Nothing waiting. 🎉</div>';
+
+  for (const card of document.querySelectorAll("[data-pid]")) {
+    const id = card.dataset.pid, t = data.find((x) => x.id === id);
+    const say = (text, ok = false) => { card.querySelector(".p_msg").innerHTML = `<div class="msg ${ok ? "ok" : "err"}">${esc(text)}</div>`; };
+    db.rpc("nearby_tracks", { p_lat: t.lat, p_lon: t.lon, p_miles: 1 }).then(({ data: near }) => {
+      const others = (near ?? []).filter((n) => n.id !== id && n.status !== "closed");
+      const el = card.querySelector(".p_near");
+      el.innerHTML = others.length ? "Within 1 mile: " + others.map((n) =>
+        `${esc(n.name === PLACEHOLDER ? "Unnamed oval" : n.name)} (${n.status}, ${n.distance_miles.toFixed(2)} mi) <a href="#" data-into="${n.id}">merge into this</a>`).join(" · ")
+        : "No other tracks within 1 mile.";
+      for (const a of el.querySelectorAll("[data-into]")) a.onclick = async (e) => {
+        e.preventDefault();
+        if (!confirm("Merge this suggestion into that track? Its racers' backing moves over.")) return;
+        const { error } = await db.rpc("admin_merge_tracks", { p_duplicate: id, p_keep: a.dataset.into });
+        if (error) return say(error.message);
+        card.remove(); loadCounts();
+      };
+    });
+    card.querySelector(".p_approve").onclick = async () => {
+      const name = card.querySelector(".p_name").value.trim();
+      const city = card.querySelector(".p_city").value.trim() || null;
+      const state = card.querySelector(".p_state").value.trim().toUpperCase() || null;
+      if (!name || name === PLACEHOLDER) return say("Enter the track's real name first.");
+      if (!state || !/^[A-Z]{2}$/.test(state)) return say("State must be two letters.");
+      const { error } = await db.from("tracks").update({ name, city, state, status: "verified" }).eq("id", id);
+      if (error) return say(error.message);
+      say(`Approved: "${name}" is live. Its forecast appears within 15 minutes.`, true);
+      card.querySelector(".p_approve").disabled = true; card.querySelector(".p_reject").disabled = true;
+      loadCounts();
+    };
+    card.querySelector(".p_reject").onclick = async () => {
+      if (!confirm(t.source === "osm" ? "Reject this oval? (e.g. not a race track, or not dirt)" : "Reject this suggestion? It's deleted.")) return;
+      // OSM ovals are closed rather than deleted, so a re-import doesn't bring them back.
+      const { error } = t.source === "osm"
+        ? await db.from("tracks").update({ status: "closed" }).eq("id", id)
+        : await db.from("tracks").delete().eq("id", id);
+      if (error) return say(error.message);
+      card.remove(); loadCounts();
+    };
+  }
+}
+$("pShow").onchange = loadPending;
+$("pRefresh").onclick = loadPending;
+
+// ── Flags ─────────────────────────────────────────────────────────────────────
+const FLAG_TEXT = { wrong_location: "Wrong location", wrong_name: "Wrong name", closed: "Track closed", duplicate: "Duplicate", not_dirt: "Not a dirt track", other: "Other" };
+
+async function loadFlags() {
+  const { data, error } = await db.from("admin_open_flags").select("*").order("flaggers", { ascending: false }).order("last_at", { ascending: false });
+  if (error) { $("flagList").innerHTML = `<div class="msg err">${esc(error.message)}</div>`; return; }
+  $("fCount").textContent = `${data.length} open`;
+  $("flagList").innerHTML = data.length ? data.map((f, i) => `
+    <div class="card" style="margin-bottom:12px" data-fi="${i}">
+      <div class="row" style="justify-content:space-between">
+        <span><b>${esc(f.track_name)}</b> <span class="dim small">${esc(f.city ?? "")} ${esc(f.state ?? "")}</span></span>
+        <span class="pill">${FLAG_TEXT[f.kind] ?? esc(f.kind)} · ${f.flaggers} racer${f.flaggers === 1 ? "" : "s"}</span>
+      </div>
+      ${f.notes ? `<div class="small" style="margin:6px 0">“${esc(f.notes)}”</div>` : ""}
+      <div class="small"><a href="${satLink(f.lat, f.lon)}" target="_blank" rel="noopener">Satellite view</a> · last ${new Date(f.last_at).toLocaleString()}</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn f_edit">Open in editor</button>
+        ${f.kind === "closed" || f.kind === "not_dirt" ? '<button class="btn red f_close">Close track</button>' : ""}
+        ${f.kind === "duplicate" && f.duplicate_of ? '<button class="btn f_merge">Merge into the other track</button>' : ""}
+        <button class="btn green f_resolve">Fixed</button>
+        <button class="btn ghost f_dismiss">Dismiss</button>
+      </div>
+      <div class="f_msg"></div>
+    </div>`).join("") : '<div class="dim">No open flags.</div>';
+
+  for (const card of document.querySelectorAll("[data-fi]")) {
+    const f = data[Number(card.dataset.fi)];
+    const say = (text) => { card.querySelector(".f_msg").innerHTML = `<div class="msg err">${esc(text)}</div>`; };
+    const closeFlags = async (status) => {
+      const { error } = await db.rpc("admin_close_flags", { p_track_id: f.track_id, p_kind: f.kind, p_status: status });
+      if (error) return say(error.message);
+      card.remove(); loadCounts();
+    };
+    card.querySelector(".f_edit").onclick = async () => {
+      showTab("tracks"); $("fStatus").value = ""; $("fState").value = ""; $("q").value = f.track_name;
+      await loadTracks(); edit(f.track_id);
+    };
+    card.querySelector(".f_resolve").onclick = () => closeFlags("resolved");
+    card.querySelector(".f_dismiss").onclick = () => closeFlags("dismissed");
+    const closeBtn = card.querySelector(".f_close");
+    if (closeBtn) closeBtn.onclick = async () => {
+      if (!confirm(`Close "${f.track_name}"? It disappears from the app.`)) return;
+      const { error } = await db.from("tracks").update({ status: "closed" }).eq("id", f.track_id);
+      if (error) return say(error.message);
+      closeFlags("resolved");
+    };
+    const mergeBtn = card.querySelector(".f_merge");
+    if (mergeBtn) mergeBtn.onclick = async () => {
+      if (!confirm(`Merge "${f.track_name}" into the track the racer pointed to?`)) return;
+      const { error } = await db.rpc("admin_merge_tracks", { p_duplicate: f.track_id, p_keep: f.duplicate_of });
+      if (error) return say(error.message);
+      card.remove(); loadCounts();
+    };
+  }
+}
+$("fRefresh").onclick = loadFlags;
 
 // ── CSV import ──────────────────────────────────────────────────────────────
 function parseCsv(text) {

@@ -64,6 +64,7 @@ struct TrackListView: View {
     @State private var query = ""
     /// States the user has opened. All start collapsed.
     @State private var expandedStates: Set<String> = []
+    @State private var showSuggest = false
 
     /// Browsing everything: group by state. Searching or sorting by distance: one flat list.
     private var groupByState: Bool { query.isEmpty && !model.nearbyOn && !model.isSample }
@@ -117,8 +118,14 @@ struct TrackListView: View {
                         Text(query.isEmpty ? "No tracks yet." : "No tracks match \"\(query)\".")
                             .foregroundStyle(Theme.secondaryText)
                     }
+                    if !query.isEmpty && !model.isSample {
+                        suggestButton
+                    }
                     ForEach(model.tracks) { track in row(track) }
                 }
+            }
+            if query.isEmpty && !model.isSample && !model.tracks.isEmpty {
+                Section { suggestButton }
             }
             Section {
                 Text("Tonight's call is the middle of the evening (about 7:30–9 PM). Track locations © OpenStreetMap contributors.")
@@ -133,7 +140,16 @@ struct TrackListView: View {
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle("Tracks")
         .searchable(text: $query, prompt: "Track, city or state")
+        .sheet(isPresented: $showSuggest) {
+            SuggestTrackView(prefillName: model.tracks.isEmpty ? query : "")
+        }
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if !model.isSample {
+                    Button { showSuggest = true } label: { Image(systemName: "plus") }
+                        .accessibilityLabel("Suggest a missing track")
+                }
+            }
             ToolbarItem(placement: .topBarLeading) {
                 Button {
                     Task { await model.toggleNearby(query: query) }
@@ -155,6 +171,15 @@ struct TrackListView: View {
             if !Task.isCancelled { await model.load(query: query) }
         }
         .refreshable { await model.load(query: query) }
+    }
+
+    private var suggestButton: some View {
+        Button { showSuggest = true } label: {
+            Label("Can't find your track? Suggest it", systemImage: "plus.circle.fill")
+                .font(.headline)
+                .foregroundStyle(Theme.accent)
+        }
+        .listRowBackground(Theme.card)
     }
 
     private func stateHeader(_ group: StateGroup) -> some View {

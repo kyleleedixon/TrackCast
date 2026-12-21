@@ -4,6 +4,7 @@ struct TrackDetailView: View {
     @Environment(FavoritesStore.self) private var favorites
     @State private var model: TrackDetailModel
     @State private var live: LiveReportsModel
+    @State private var showFlag = false
 
     init(trackID: String) {
         _model = State(initialValue: TrackDetailModel(trackID: trackID))
@@ -16,7 +17,22 @@ struct TrackDetailView: View {
             content
         }
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showFlag) {
+            FlagSheet(trackID: model.trackID, trackName: model.payload?.track.name ?? "this track")
+        }
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if model.payload != nil && !model.isSample {
+                    Menu {
+                        Button { showFlag = true } label: {
+                            Label("Report a problem with this listing", systemImage: "flag")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle").font(.title3)
+                    }
+                    .accessibilityLabel("More")
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     favorites.toggle(model.trackID)

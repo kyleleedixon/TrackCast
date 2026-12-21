@@ -5,6 +5,7 @@ enum APIError: LocalizedError {
     case badResponse
     case http(Int, String)
     case decoding(String)
+    case message(String)
 
     var errorDescription: String? {
         switch self {
@@ -13,6 +14,7 @@ enum APIError: LocalizedError {
         case .http(let code, let body):
             return code == 404 ? "Track not found." : "Server error \(code). \(body.prefix(120))"
         case .decoding(let detail): return "Couldn't read the forecast (\(detail))."
+        case .message(let text): return text
         }
     }
 }
@@ -101,40 +103,83 @@ struct APIClient {
     /// Sends "How's the track right now?" as this phone's anonymous user.
     /// `location` is used once by the server to work out on-site; it isn't stored.
     func sendLiveReport(trackID: String, label: ConditionLabel, location: (lat: Double, lon: Double)?) async throws -> LiveReportResult {
-        guard let base = AppConfig.supabaseURL, let key = AppConfig.supabaseKey else { throw APIError.notConfigured }
         var body: [String: Any] = ["track_id": trackID, "label": label.rawValue]
         if let location {
             body["lat"] = location.lat
             body["lon"] = location.lon
         }
+        let (status, object) = try await callFunction("live-report", body: body)
+        switch status {
+        case 200..<300:
+            var summary: LiveSummary?
+            if let raw = object["summary"], !(raw is NSNull),
+               let json = try? JSONSerialization.data(withJSONObject: raw) {
+                summary = try? JSONDecoder().decode(LiveSummary.self, from: json)
+            }
+            return .sent(onSite: (object["on_site"] as? Bool) ?? false, summary: summary)
+        case 429:
+            let seconds = (object["retry_after_seconds"] as? Int) ?? 900
+            return .tooSoon(minutes: max(1, Int((Double(seconds) / 60).rounded(.up))))
+        default:
+            throw APIError.http(status, (object["error"] as? String) ?? "")
+        }
+    }
+
+    // MARK: Suggestions and flags
+
+    func suggestTrack(_ request: TrackSuggestion) async throws -> SuggestionResult {
+        var body: [String: Any] = [:]
+        if let confirm = request.confirmTrackID {
+            body["confirm_track_id"] = confirm
+        } else {
+            body["name"] = request.name
+            body["lat"] = request.lat
+            body["lon"] = request.lon
+            if request.force { body["force"] = true }
+        }
+        if !request.note.isEmpty { body["note"] = request.note }
+        let (status, object) = try await callFunction("submit-track", body: body)
+        guard (200..<300).contains(status) else { throw APIError.message(Self.messageText(object, status: status)) }
+        switch object["status"] as? String {
+        case "possible_duplicates":
+            let raw = (object["candidates"] as? [[String: Any]]) ?? []
+            return .possibleDuplicates(raw.compactMap(DuplicateCandidate.init(json:)))
+        case "exists":
+            return .alreadyListed
+        default:
+            return .saved(backers: (object["backers"] as? Int) ?? 1)
+        }
+    }
+
+    func flagTrack(trackID: String, kind: FlagKind, note: String) async throws {
+        var body: [String: Any] = ["track_id": trackID, "kind": kind.rawValue]
+        if !note.isEmpty { body["note"] = note }
+        let (status, object) = try await callFunction("flag-track", body: body)
+        guard (200..<300).contains(status) else { throw APIError.message(Self.messageText(object, status: status)) }
+    }
+
+    private static func messageText(_ object: [String: Any], status: Int) -> String {
+        (object["message"] as? String) ?? (object["error"] as? String).flatMap { $0 == "too_many" ? nil : $0 }
+            ?? (status == 429 ? "That's the limit for today. Thanks for helping!" : "Something went wrong (\(status)). Try again.")
+    }
+
+    /// POSTs to an Edge Function as this phone's anonymous user, refreshing the session once on 401.
+    private func callFunction(_ name: String, body: [String: Any]) async throws -> (Int, [String: Any]) {
+        guard let base = AppConfig.supabaseURL, let key = AppConfig.supabaseKey else { throw APIError.notConfigured }
         for attempt in 0..<2 {
             let token = try await AnonymousAuth.shared.accessToken(forceRefresh: attempt > 0)
-            var request = URLRequest(url: base.appendingPathComponent("functions/v1/live-report"))
+            var request = URLRequest(url: base.appendingPathComponent("functions/v1/\(name)"))
             request.httpMethod = "POST"
-            request.timeoutInterval = 20
+            request.timeoutInterval = 25
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.setValue(key, forHTTPHeaderField: "apikey")
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
             request.httpBody = try JSONSerialization.data(withJSONObject: body)
             let (data, response) = try await session.data(for: request)
             guard let http = response as? HTTPURLResponse else { throw APIError.badResponse }
+            if http.statusCode == 401 && attempt == 0 { continue }
             let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
-            switch http.statusCode {
-            case 200..<300:
-                var summary: LiveSummary?
-                if let raw = object["summary"], !(raw is NSNull),
-                   let json = try? JSONSerialization.data(withJSONObject: raw) {
-                    summary = try? JSONDecoder().decode(LiveSummary.self, from: json)
-                }
-                return .sent(onSite: (object["on_site"] as? Bool) ?? false, summary: summary)
-            case 401 where attempt == 0:
-                continue
-            case 429:
-                let seconds = (object["retry_after_seconds"] as? Int) ?? 900
-                return .tooSoon(minutes: max(1, Int((Double(seconds) / 60).rounded(.up))))
-            default:
-                throw APIError.http(http.statusCode, (object["error"] as? String) ?? "")
-            }
+            return (http.statusCode, object)
         }
         throw APIError.badResponse
     }
