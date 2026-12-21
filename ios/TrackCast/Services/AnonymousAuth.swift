@@ -120,7 +120,7 @@ actor AnonymousAuth {
         return session.accessToken
     }
 
-    fileprivate static func request(path: String, body: [String: String]) async throws -> Session {
+    private static func request(path: String, body: [String: String]) async throws -> Session {
         guard let base = AppConfig.supabaseURL, let key = AppConfig.supabaseKey,
               let url = URL(string: base.absoluteString + "/" + path) else {
             throw APIError.notConfigured
