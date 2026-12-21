@@ -45,3 +45,6 @@ verify_jwt = false
 
 [functions.calibrate-weekly]
 verify_jwt = false
+
+[functions.link-account]
+verify_jwt = false

@@ -49,6 +49,8 @@
     <button data-tab="tracks" class="on">Tracks</button>
     <button data-tab="pending">Pending <span id="nPending" class="dim"></span></button>
     <button data-tab="flags">Flags <span id="nFlags" class="dim"></span></button>
+    <button data-tab="claims">Owner claims <span id="nClaims" class="dim"></span></button>
+    <button data-tab="racers">Racers</button>
     <button data-tab="import">Import CSV</button>
   </nav>
   <span class="who" id="who"></span>
@@ -104,6 +106,36 @@
   <section id="tab-flags" class="hidden">
     <div class="row" style="margin-bottom:14px"><button class="btn ghost" id="fRefresh">Refresh</button><span class="dim small" id="fCount"></span></div>
     <div id="flagList"></div>
+  </section>
+
+  <!-- Owner claims -->
+  <section id="tab-claims" class="hidden">
+    <div class="row" style="margin-bottom:14px">
+      <select id="cShow"><option value="pending">Waiting</option><option value="approved">Approved</option><option value="all">All</option></select>
+      <button class="btn ghost" id="cRefresh">Refresh</button><span class="dim small" id="cCount"></span>
+    </div>
+    <p class="dim small" style="margin-top:0">Before approving, call the track's <b>public</b> phone number (from its own website or
+      Facebook page, not the number in the claim) and ask for the person by name. Approved owners can post updates like
+      "Rained out" on the track page, and the track shows "Verified by the track". Revoke if anything changes.</p>
+    <div id="claimList"></div>
+  </section>
+
+  <!-- Racers (leaderboard names) -->
+  <section id="tab-racers" class="hidden">
+    <div class="row" style="margin-bottom:14px">
+      <input id="rQ" placeholder="Search display name" style="width:220px">
+      <button class="btn ghost" id="rRefresh">Refresh</button><span class="dim small" id="rCount"></span>
+    </div>
+    <p class="dim small" style="margin-top:0">Hide a name to take it off the leaderboard (the racer keeps their points).
+      Blocked words stop new names containing them.</p>
+    <div class="grid">
+      <div><table><thead><tr><th>Name</th><th>Points</th><th>Joined</th><th></th></tr></thead><tbody id="racerRows"></tbody></table></div>
+      <div class="card">
+        <h3 style="margin-top:0">Blocked words</h3>
+        <div class="row"><input id="bwNew" placeholder="word" style="width:160px"><button class="btn" id="bwAdd">Add</button></div>
+        <div id="bwList" class="small" style="margin-top:10px"></div>
+      </div>
+    </div>
   </section>
 
   <!-- Import -->
@@ -172,9 +204,11 @@ $("loginBtn").onclick = async () => {
 
 function showTab(name) {
   for (const b of document.querySelectorAll("#nav button")) b.classList.toggle("on", b.dataset.tab === name);
-  for (const t of ["tracks", "pending", "flags", "import"]) $("tab-" + t).classList.toggle("hidden", t !== name);
+  for (const t of ["tracks", "pending", "flags", "claims", "racers", "import"]) $("tab-" + t).classList.toggle("hidden", t !== name);
   if (name === "pending") loadPending();
   if (name === "flags") loadFlags();
+  if (name === "claims") loadClaims();
+  if (name === "racers") loadRacers();
 }
 for (const b of document.querySelectorAll("#nav button")) b.onclick = () => showTab(b.dataset.tab);
 
@@ -302,12 +336,14 @@ const satLink = (lat, lon) => `https://www.google.com/maps/@?api=1&map_action=ma
 const osmLink = (lat, lon) => `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`;
 
 async function loadCounts() {
-  const [p, f] = await Promise.all([
+  const [p, f, c] = await Promise.all([
     db.from("admin_pending_tracks").select("id", { count: "exact", head: true }).eq("source", "user_submission"),
     db.from("admin_open_flags").select("track_id", { count: "exact", head: true }),
+    db.from("admin_claims").select("id", { count: "exact", head: true }).eq("status", "pending"),
   ]);
   $("nPending").textContent = p.count ? `(${p.count})` : "";
   $("nFlags").textContent = f.count ? `(${f.count})` : "";
+  $("nClaims").textContent = c.count ? `(${c.count})` : "";
 }
 
 async function loadPending() {
@@ -440,6 +476,81 @@ async function loadFlags() {
   }
 }
 $("fRefresh").onclick = loadFlags;
+
+// ── Owner claims ──────────────────────────────────────────────────────────────
+async function loadClaims() {
+  let q = db.from("admin_claims").select("*").order("created_at", { ascending: true }).limit(200);
+  if ($("cShow").value !== "all") q = q.eq("status", $("cShow").value);
+  const { data, error } = await q;
+  if (error) { $("claimList").innerHTML = `<div class="msg err">${esc(error.message)}</div>`; return; }
+  $("cCount").textContent = `${data.length} shown`;
+  $("claimList").innerHTML = data.length ? data.map((c, i) => `
+    <div class="card" style="margin-bottom:12px" data-ci="${i}">
+      <div class="row" style="justify-content:space-between">
+        <span><b>${esc(c.track_name)}</b> <span class="dim small">${esc(c.city ?? "")} ${esc(c.state ?? "")}</span></span>
+        <span class="pill">${esc(c.status)}${c.approved_owners ? ` · ${c.approved_owners} approved owner${c.approved_owners === 1 ? "" : "s"}` : ""}</span>
+      </div>
+      <div class="small" style="margin:6px 0"><b>${esc(c.claimant_name)}</b>, ${esc(c.role)} ·
+        ${c.phone ? "📞 " + esc(c.phone) : ""} ${c.email ? "✉️ " + esc(c.email) : ""}
+        ${c.website ? `· <a href="${/^https?:\/\//i.test(c.website) ? esc(c.website) : "https://" + esc(c.website)}" target="_blank" rel="noopener noreferrer">${esc(c.website)}</a>` : ""}</div>
+      ${c.note ? `<div class="small">“${esc(c.note)}”</div>` : ""}
+      <div class="small dim">Sent ${new Date(c.created_at).toLocaleString()}</div>
+      <div class="row" style="margin-top:10px">
+        ${c.status === "pending" ? '<button class="btn green c_ok">Approve</button><button class="btn red c_no">Reject</button>' : ""}
+        ${c.status === "approved" ? '<button class="btn red c_revoke">Revoke</button>' : ""}
+      </div>
+      <div class="c_msg"></div>
+    </div>`).join("") : '<div class="dim">Nothing here.</div>';
+  for (const card of document.querySelectorAll("[data-ci]")) {
+    const c = data[Number(card.dataset.ci)];
+    const set = async (status, question) => {
+      if (question && !confirm(question)) return;
+      const { error } = await db.from("track_claims").update({ status, reviewed_at: new Date().toISOString() }).eq("id", c.id);
+      if (error) { card.querySelector(".c_msg").innerHTML = `<div class="msg err">${esc(error.message)}</div>`; return; }
+      card.remove(); loadCounts();
+    };
+    card.querySelector(".c_ok")?.addEventListener("click", () => set("approved", `Approve ${c.claimant_name} for ${c.track_name}? Did you confirm by calling the track's public number?`));
+    card.querySelector(".c_no")?.addEventListener("click", () => set("rejected", "Reject this claim?"));
+    card.querySelector(".c_revoke")?.addEventListener("click", () => set("revoked", `Revoke ${c.claimant_name}? They can no longer post for ${c.track_name}.`));
+  }
+}
+$("cShow").onchange = loadClaims;
+$("cRefresh").onclick = loadClaims;
+
+// ── Racers ────────────────────────────────────────────────────────────────────
+async function loadRacers() {
+  let q = db.from("admin_profiles").select("*").order("points", { ascending: false }).limit(300);
+  const term = $("rQ").value.trim();
+  if (term) q = q.ilike("display_name", `%${term}%`);
+  const { data, error } = await q;
+  if (error) { $("racerRows").innerHTML = `<tr><td colspan="4"><div class="msg err">${esc(error.message)}</div></td></tr>`; return; }
+  $("rCount").textContent = `${data.length} shown`;
+  $("racerRows").innerHTML = data.map((r, i) => `<tr>
+      <td>${esc(r.display_name)} ${r.hidden ? '<span class="pill">hidden</span>' : ""}</td><td>${r.points}</td>
+      <td class="small dim">${new Date(r.created_at).toLocaleDateString()}</td>
+      <td><button class="btn ghost" data-ri="${i}">${r.hidden ? "Show" : "Hide"}</button></td></tr>`).join("");
+  for (const b of document.querySelectorAll("[data-ri]")) b.onclick = async () => {
+    const r = data[Number(b.dataset.ri)];
+    const { error } = await db.from("profiles").update({ hidden: !r.hidden }).eq("user_id", r.user_id);
+    if (error) return alert(error.message);
+    loadRacers();
+  };
+  const { data: words } = await db.from("blocked_words").select("word").order("word");
+  $("bwList").innerHTML = (words ?? []).map((w) => `<span class="pill">${esc(w.word)} <a href="#" data-bw="${esc(w.word)}">×</a></span>`).join(" ");
+  for (const a of document.querySelectorAll("[data-bw]")) a.onclick = async (e) => {
+    e.preventDefault();
+    await db.from("blocked_words").delete().eq("word", a.dataset.bw); loadRacers();
+  };
+}
+$("rRefresh").onclick = loadRacers;
+$("rQ").onkeydown = (e) => { if (e.key === "Enter") loadRacers(); };
+$("bwAdd").onclick = async () => {
+  const word = $("bwNew").value.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (!word) return;
+  const { error } = await db.from("blocked_words").insert({ word });
+  if (error) return alert(error.message);
+  $("bwNew").value = ""; loadRacers();
+};
 
 // ── CSV import ──────────────────────────────────────────────────────────────
 function parseCsv(text) {

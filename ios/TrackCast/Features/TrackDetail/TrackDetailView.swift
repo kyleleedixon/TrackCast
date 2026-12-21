@@ -5,6 +5,9 @@ struct TrackDetailView: View {
     @State private var model: TrackDetailModel
     @State private var live: LiveReportsModel
     @State private var showFlag = false
+    @State private var showClaim = false
+    @State private var showPost = false
+    @State private var updates: TrackUpdates = .none
 
     init(trackID: String) {
         _model = State(initialValue: TrackDetailModel(trackID: trackID))
@@ -20,12 +23,30 @@ struct TrackDetailView: View {
         .sheet(isPresented: $showFlag) {
             FlagSheet(trackID: model.trackID, trackName: model.payload?.track.name ?? "this track")
         }
+        .sheet(isPresented: $showClaim) {
+            ClaimSheet(trackID: model.trackID, trackName: model.payload?.track.name ?? "this track")
+        }
+        .sheet(isPresented: $showPost) {
+            OwnerPostSheet(trackID: model.trackID, trackName: model.payload?.track.name ?? "this track") {
+                Task { await loadUpdates() }
+            }
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if model.payload != nil && !model.isSample {
                     Menu {
+                        if updates.iAmOwner {
+                            Button { showPost = true } label: {
+                                Label("Post an update", systemImage: "megaphone")
+                            }
+                        }
                         Button { showFlag = true } label: {
                             Label("Report a problem with this listing", systemImage: "flag")
+                        }
+                        if !updates.iAmOwner {
+                            Button { showClaim = true } label: {
+                                Label("I run this track", systemImage: "checkmark.seal")
+                            }
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle").font(.title3)
@@ -45,6 +66,11 @@ struct TrackDetailView: View {
         }
         .task { await model.load() }
         .task { await live.load() }
+        .task { await loadUpdates() }
+    }
+
+    private func loadUpdates() async {
+        if let fresh = try? await APIClient().fetchTrackUpdates(trackID: model.trackID) { updates = fresh }
     }
 
     @ViewBuilder
@@ -76,6 +102,10 @@ struct TrackDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header(payload.track)
+
+                if !updates.posts.isEmpty {
+                    TrackUpdatesCard(posts: updates.posts)
+                }
 
                 if isSample {
                     Banner(
@@ -120,7 +150,8 @@ struct TrackDetailView: View {
         .refreshable {
             async let forecast: Void = model.load()
             async let reports: Void = live.load()
-            _ = await (forecast, reports)
+            async let official: Void = loadUpdates()
+            _ = await (forecast, reports, official)
         }
     }
 
@@ -133,6 +164,11 @@ struct TrackDetailView: View {
                 Text(track.place)
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(Theme.secondaryText)
+            }
+            if updates.verifiedOwner {
+                Label("Verified by the track", systemImage: "checkmark.seal.fill")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.accent)
             }
         }
         .padding(.top, 8)

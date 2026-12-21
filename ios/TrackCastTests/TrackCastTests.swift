@@ -129,3 +129,39 @@ final class PostRaceTests: XCTestCase {
         XCTAssertEqual(ForecastVerdict.tooWet.detail, "We called it wetter than it was")
     }
 }
+
+final class ProfileTests: XCTestCase {
+    func testDecodesMyProfile() throws {
+        let json = """
+        {"display_name": null, "season": 2026, "season_points": 24, "total_points": 30, "rank": 3,
+         "tracks_visited": 2, "states_visited": 1, "onsite_reports": 4,
+         "badges": [{"id": "tracks5", "title": "5 tracks", "goal": 5, "progress": 2},
+                    {"id": "rookie", "title": "First report from the pits", "goal": 1, "progress": 4}]}
+        """
+        let profile = try JSONDecoder().decode(MyProfile.self, from: Data(json.utf8))
+        XCTAssertNil(profile.displayName)
+        XCTAssertEqual(profile.rank, 3)
+        XCTAssertEqual(profile.badges[0].fraction, 0.4, accuracy: 0.001)
+        XCTAssertFalse(profile.badges[0].earned)
+        XCTAssertTrue(profile.badges[1].earned)
+        XCTAssertEqual(profile.badges[1].fraction, 1)
+    }
+
+    func testDecodesTrackUpdatesAndTime() throws {
+        let json = """
+        {"verified_owner": true, "i_am_owner": false,
+         "posts": [{"kind": "rained_out", "message": "See you next week", "created_at": "2026-12-21T22:05:01.123456+00:00"}]}
+        """
+        let updates = try JSONDecoder().decode(TrackUpdates.self, from: Data(json.utf8))
+        XCTAssertTrue(updates.verifiedOwner)
+        XCTAssertEqual(updates.posts.first?.kind, .rainedOut)
+        XCTAssertTrue(OwnerTime.text(updates.posts[0].createdAt).hasPrefix("Posted "))
+    }
+
+    func testDecodesLeaderboard() throws {
+        let json = #"[{"rank": 1, "display_name": "Dirt Dan", "points": 42, "tracks": 3, "is_me": true}]"#
+        let rows = try JSONDecoder().decode([LeaderboardRow].self, from: Data(json.utf8))
+        XCTAssertEqual(rows.first?.points, 42)
+        XCTAssertTrue(rows.first?.isMe ?? false)
+    }
+}

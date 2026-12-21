@@ -73,6 +73,7 @@ struct TrackListView: View {
     /// States the user has opened. All start collapsed.
     @State private var expandedStates: Set<String> = []
     @State private var showSuggest = false
+    @State private var showProfile = false
     @State private var openPrompt: ReportPrompt?
 
     /// Browsing everything: group by state. Searching or sorting by distance: one flat list.
@@ -178,11 +179,18 @@ struct TrackListView: View {
         .sheet(isPresented: $showSuggest) {
             SuggestTrackView(prefillName: model.tracks.isEmpty ? query : "")
         }
+        .sheet(isPresented: $showProfile) { ProfileView() }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if !model.isSample {
                     Button { showSuggest = true } label: { Image(systemName: "plus") }
                         .accessibilityLabel("Suggest a missing track")
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                if !model.isSample {
+                    Button { showProfile = true } label: { Image(systemName: "person.crop.circle") }
+                        .accessibilityLabel("Your profile, points and leaderboard")
                 }
             }
             ToolbarItem(placement: .topBarLeading) {

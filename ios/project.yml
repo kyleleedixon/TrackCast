@@ -44,6 +44,10 @@ targets:
         TCSupabaseProjectRef: $(TC_SUPABASE_PROJECT_REF)
         TCSupabaseKey: $(TC_SUPABASE_KEY)
         TCSeedTrackID: $(TC_SEED_TRACK_ID)
+    entitlements:
+      path: TrackCast/TrackCast.entitlements
+      properties:
+        com.apple.developer.applesignin: [Default]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(TC_BUNDLE_ID)

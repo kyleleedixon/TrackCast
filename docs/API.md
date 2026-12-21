@@ -87,3 +87,24 @@ access token as `Authorization: Bearer …` plus the publishable key as `apikey`
 `submit-track` replies `possible_duplicates` (with candidates) unless `force` is
 set, `exists`, or `created`/`confirmed` with the number of racers backing it.
 New tracks are `pending` and hidden until an admin approves them.
+
+## Profiles, points and owners (signed-in database functions)
+
+Called at `POST /rest/v1/rpc/<name>` with the user's access token.
+
+| Function | What it does |
+|---|---|
+| `my_profile()` | Season/total points, rank, tracks and states visited, badge progress. Works before joining. |
+| `set_display_name(p_name)` | Join the leaderboard or rename → `ok`, `taken`, `blocked`, `invalid`. |
+| `leave_leaderboard()` | Removes the name; points stay, anonymously. |
+| `delete_my_data()` | Deletes every report, point, name and claim, then the user. |
+| `leaderboard(p_scope, p_key)` | Public. `all`, `state` (key `IA`) or `track` (key = track id); season by year. |
+| `track_updates(p_track_id)` | Public. Verified-owner flag and owner posts from the last 18 hours. |
+| `claim_track(...)` | Owner claim; requires Sign in with Apple → `ok`, `already`, `needs_account`, `not_found`, `too_many`. |
+| `post_track_update(p_track_id, p_kind, p_message)` | Verified owners only; 10 a day per track. |
+
+Points are written by `score_reports()` (pg_cron, hourly at :15). Live reports are scored 6+ hours later
+against other on-site reports within 30 minutes (or post-race reports for that period).
+
+`POST /functions/v1/link-account` (Apple session token in Authorization, `{anonymous_token}` in the body)
+moves an anonymous phone's history into the Apple account after Sign in with Apple.

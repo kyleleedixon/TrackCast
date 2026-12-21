@@ -85,4 +85,8 @@ enum ReportedEvenings {
         all.append("\(trackID)|\(date)")
         UserDefaults.standard.set(Array(all.suffix(200)), forKey: key)
     }
+
+    static func clearAll() {
+        UserDefaults.standard.removeObject(forKey: key)
+    }
 }

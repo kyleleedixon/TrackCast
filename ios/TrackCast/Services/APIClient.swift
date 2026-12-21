@@ -185,6 +185,92 @@ struct APIClient {
         return try JSONDecoder().decode(T.self, from: data)
     }
 
+    // MARK: Profile, leaderboard, owners
+
+    func fetchMyProfile() async throws -> MyProfile {
+        try JSONDecoder().decode(MyProfile.self, from: try await userRPC("my_profile", body: [:]))
+    }
+
+    /// "ok", "taken", "blocked" or "invalid".
+    func setDisplayName(_ name: String) async throws -> String {
+        try JSONDecoder().decode(String.self, from: try await userRPC("set_display_name", body: ["p_name": name]))
+    }
+
+    func leaveLeaderboard() async throws { _ = try await userRPC("leave_leaderboard", body: [:]) }
+
+    func deleteMyData() async throws {
+        _ = try await userRPC("delete_my_data", body: [:])
+        await AnonymousAuth.shared.signOut()
+        ReportedEvenings.clearAll()
+    }
+
+    /// Signed in if this phone has a session (so "is_me" can be marked); public otherwise.
+    func fetchLeaderboard(scope: String = "all", key: String? = nil) async throws -> [LeaderboardRow] {
+        var body: [String: Any] = ["p_scope": scope]
+        if let key { body["p_key"] = key }
+        let data = await AnonymousAuth.shared.hasSession()
+            ? try await userRPC("leaderboard", body: body)
+            : try await rawPublicRPC("leaderboard", body: body)
+        return try JSONDecoder().decode([LeaderboardRow].self, from: data)
+    }
+
+    func fetchTrackUpdates(trackID: String) async throws -> TrackUpdates {
+        let data = await AnonymousAuth.shared.hasSession()
+            ? try await userRPC("track_updates", body: ["p_track_id": trackID])
+            : try await rawPublicRPC("track_updates", body: ["p_track_id": trackID])
+        return try JSONDecoder().decode(TrackUpdates.self, from: data)
+    }
+
+    /// "ok", "already", "needs_account", "not_found" or "too_many".
+    func claimTrack(_ claim: TrackClaim) async throws -> String {
+        let body: [String: Any] = [
+            "p_track_id": claim.trackID, "p_name": claim.name, "p_role": claim.role.rawValue,
+            "p_phone": claim.phone, "p_email": claim.email, "p_website": claim.website, "p_note": claim.note,
+        ]
+        return try JSONDecoder().decode(String.self, from: try await userRPC("claim_track", body: body))
+    }
+
+    /// "ok", "not_owner" or "too_many".
+    func postTrackUpdate(trackID: String, kind: TrackPostKind, message: String) async throws -> String {
+        let body: [String: Any] = ["p_track_id": trackID, "p_kind": kind.rawValue, "p_message": message]
+        return try JSONDecoder().decode(String.self, from: try await userRPC("post_track_update", body: body))
+    }
+
+    /// Calls a database function as this phone's user, refreshing the session once on 401.
+    private func userRPC(_ name: String, body: [String: Any]) async throws -> Data {
+        guard let base = AppConfig.supabaseURL, let key = AppConfig.supabaseKey else { throw APIError.notConfigured }
+        for attempt in 0..<2 {
+            let token = try await AnonymousAuth.shared.accessToken(forceRefresh: attempt > 0)
+            var request = URLRequest(url: base.appendingPathComponent("rest/v1/rpc/\(name)"))
+            request.httpMethod = "POST"
+            request.timeoutInterval = 15
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.setValue(key, forHTTPHeaderField: "apikey")
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+            let (data, response) = try await session.data(for: request)
+            let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+            if status == 401 && attempt == 0 { continue }
+            guard (200..<300).contains(status) else { throw APIError.http(status, String(data: data, encoding: .utf8) ?? "") }
+            return data
+        }
+        throw APIError.badResponse
+    }
+
+    private func rawPublicRPC(_ name: String, body: [String: Any]) async throws -> Data {
+        guard let base = AppConfig.supabaseURL, let key = AppConfig.supabaseKey else { throw APIError.notConfigured }
+        var request = URLRequest(url: base.appendingPathComponent("rest/v1/rpc/\(name)"))
+        request.httpMethod = "POST"
+        request.timeoutInterval = 15
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(key, forHTTPHeaderField: "apikey")
+        if key.hasPrefix("eyJ") { request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization") }
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { throw APIError.badResponse }
+        return data
+    }
+
     // MARK: Suggestions and flags
 
     func suggestTrack(_ request: TrackSuggestion) async throws -> SuggestionResult {
